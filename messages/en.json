@@ -1,0 +1,11 @@
+{
+  "Navigation": {
+    "about": "About",
+    "skills": "Skills",
+    "projects": "Projects",
+    "education": "Education",
+    "blog": "Blog",
+    "contact": "Contact",
+    "cv": "Resume"
+  }
+}
