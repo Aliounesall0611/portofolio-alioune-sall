@@ -163,7 +163,7 @@ export const EDUCATION_TIMELINE = [
     status: 'completed' as const,
     institution: 'Université Alioune Diop de Bambey (UADB)',
     fr: {
-      degree: 'Licence — Développement et Administration d’Applications (D2A)',
+      degree: 'Licence — Développement et Administration d’Applications',
       description: 'Formation complète en génie logiciel, développement web full-stack, bases de données relationnelles, réseaux et gestion de projets informatiques.'
     },
     en: {
