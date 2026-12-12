@@ -1,5 +1,6 @@
 {
   "Navigation": {
+    "home": "Accueil",
     "about": "À propos",
     "skills": "Compétences",
     "projects": "Projets",
@@ -7,5 +8,26 @@
     "blog": "Blog",
     "contact": "Contact",
     "cv": "CV"
+  },
+  "Theme": {
+    "light": "Clair",
+    "dark": "Sombre",
+    "system": "Système",
+    "label": "Changer le thème"
+  },
+  "Hero": {
+    "badge": "Master 1 Systèmes d'Information — UADB",
+    "greeting": "Bonjour, je suis",
+    "name": "Alioune Sall",
+    "role": "Ingénierie Logicielle, Systèmes d'Information & Cloud",
+    "description": "Je conçois des architectures logicielles robustes, des applications web modernes et des systèmes d'information orientés performance et fiabilité.",
+    "ctaProjects": "Explorer mes projets",
+    "ctaCv": "Consulter mon CV",
+    "ctaContact": "Me contacter"
+  },
+  "Footer": {
+    "rights": "Tous droits réservés.",
+    "location": "Bambey / Dakar, Sénégal",
+    "builtWith": "Conçu avec Next.js, TypeScript & Three.js"
   }
 }

@@ -6,6 +6,9 @@ import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { ThemeProvider } from '@/components/providers/theme-provider';
 import '../globals.css';
+import { Navbar } from '@/components/layout/navbar';
+import { Footer } from '@/components/layout/footer';
+
 
 const inter = Inter({
   subsets: ['latin'],
@@ -47,8 +50,14 @@ export default async function LocaleLayout({
           disableTransitionOnChange
         >
           <NextIntlClientProvider messages={messages}>
-            {children}
-          </NextIntlClientProvider>
+  <div className="relative flex min-h-screen flex-col">
+    <Navbar />
+    <main className="flex-1">{children}</main>
+    <Footer />
+  </div>
+</NextIntlClientProvider>
+
+
         </ThemeProvider>
       </body>
     </html>

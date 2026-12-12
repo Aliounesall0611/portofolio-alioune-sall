@@ -1,5 +1,6 @@
 {
   "Navigation": {
+    "home": "Home",
     "about": "About",
     "skills": "Skills",
     "projects": "Projects",
@@ -7,5 +8,26 @@
     "blog": "Blog",
     "contact": "Contact",
     "cv": "Resume"
+  },
+  "Theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "label": "Toggle theme"
+  },
+  "Hero": {
+    "badge": "Master 1 Information Systems — UADB",
+    "greeting": "Hello, I am",
+    "name": "Alioune Sall",
+    "role": "Software Engineering, Information Systems & Cloud",
+    "description": "I design robust software architectures, modern web applications, and information systems focused on performance and reliability.",
+    "ctaProjects": "Explore my projects",
+    "ctaCv": "View my resume",
+    "ctaContact": "Contact me"
+  },
+  "Footer": {
+    "rights": "All rights reserved.",
+    "location": "Bambey / Dakar, Senegal",
+    "builtWith": "Built with Next.js, TypeScript & Three.js"
   }
 }
