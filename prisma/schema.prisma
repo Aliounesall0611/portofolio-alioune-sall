@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  auditLogs    AuditLog[]
+}
+
+model AuditLog {
+  id          String    @id @default(cuid())
+  action      String
+  entity      String
+  entityId    String?
+  details     String?
+  createdAt   DateTime  @default(now())
+  adminUserId String
+  adminUser   AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+}
+
+model SkillCategory {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  titleFr   String
+  titleEn   String
+  order     Int      @default(0)
+  skills    Skill[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Skill {
+  id         String        @id @default(cuid())
+  name       String
+  order      Int           @default(0)
+  categoryId String
+  category   SkillCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+}
+
+model Project {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  featured      Boolean  @default(false)
+  status        String   @default("completed")
+  year          String
+  stack         String[]
+  githubUrl     String?
+  demoUrl       String?
+  titleFr       String
+  subtitleFr    String
+  problemFr     String   @db.Text
+  objectivesFr  String[]
+  descriptionFr String   @db.Text
+  titleEn       String?
+  subtitleEn    String?
+  problemEn     String?  @db.Text
+  objectivesEn  String[]
+  descriptionEn String?  @db.Text
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Education {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  period        String
+  status        String   @default("completed")
+  institution   String
+  order         Int      @default(0)
+  degreeFr      String
+  descriptionFr String   @db.Text
+  degreeEn      String?
+  descriptionEn String?  @db.Text
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Article {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  published   Boolean  @default(false)
+  readTime    String   @default("5 min")
+  titleFr     String
+  excerptFr   String   @db.Text
+  contentFr   String   @db.Text
+  titleEn     String?
+  excerptEn   String?  @db.Text
+  contentEn   String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String   @db.Text
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}

@@ -4,14 +4,22 @@ import * as React from 'react';
 import { useLocale } from 'next-intl';
 import { Send, CheckCircle2, Mail, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { submitContactMessageAction } from '@/server/admin-actions';
 
 export default function ContactPage() {
   const locale = useLocale() as 'fr' | 'en';
   const [submitted, setSubmitted] = React.useState(false);
+  const [isSending, setIsSending] = React.useState(false);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmitted(true);
+    setIsSending(true);
+    const formData = new FormData(e.currentTarget);
+    const res = await submitContactMessageAction(formData);
+    setIsSending(false);
+    if (res.ok) {
+      setSubmitted(true);
+    }
   };
 
   return (
@@ -39,14 +47,14 @@ export default function ContactPage() {
               <h2 className="text-sm font-semibold">
                 {locale === 'fr' ? 'Localisation' : 'Location'}
               </h2>
-              <p className="text-sm text-muted-foreground">Bambey / Dakar, Sénégal</p>
+              <p className="text-sm text-muted-foreground">Bambey, Diourbel, Sénégal</p>
             </div>
           </div>
           <div className="flex items-start gap-3">
             <Mail className="mt-1 h-5 w-5 text-primary" />
             <div>
               <h2 className="text-sm font-semibold">Email</h2>
-              <p className="text-sm font-mono text-muted-foreground">contact@aliounesall.dev</p>
+              <p className="text-sm font-mono text-muted-foreground">sallalioune57@gmail.com</p>
             </div>
           </div>
         </div>
@@ -60,8 +68,8 @@ export default function ContactPage() {
               </h2>
               <p className="text-sm text-muted-foreground">
                 {locale === 'fr'
-                  ? 'Merci pour votre message. Je vous répondrai dans les plus brefs délais.'
-                  : 'Thank you for reaching out. I will get back to you shortly.'}
+                  ? 'Merci pour votre message. Il a bien été enregistré et je vous répondrai rapidement.'
+                  : 'Thank you for reaching out. Your message has been saved and I will reply shortly.'}
               </p>
               <Button variant="outline" size="sm" onClick={() => setSubmitted(false)}>
                 {locale === 'fr' ? 'Envoyer un autre message' : 'Send another message'}
@@ -75,6 +83,7 @@ export default function ContactPage() {
                     {locale === 'fr' ? 'Nom complet' : 'Full name'}
                   </label>
                   <input
+                    name="name"
                     type="text"
                     required
                     className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none"
@@ -83,6 +92,7 @@ export default function ContactPage() {
                 <div className="space-y-1.5">
                   <label className="text-sm font-medium">Email</label>
                   <input
+                    name="email"
                     type="email"
                     required
                     className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none"
@@ -95,6 +105,7 @@ export default function ContactPage() {
                   {locale === 'fr' ? 'Sujet' : 'Subject'}
                 </label>
                 <input
+                  name="subject"
                   type="text"
                   required
                   className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none"
@@ -104,15 +115,18 @@ export default function ContactPage() {
               <div className="space-y-1.5">
                 <label className="text-sm font-medium">Message</label>
                 <textarea
+                  name="message"
                   rows={5}
                   required
                   className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none"
                 />
               </div>
 
-              <Button type="submit" className="gap-2">
+              <Button type="submit" className="gap-2" disabled={isSending}>
                 <Send className="h-4 w-4" />
-                {locale === 'fr' ? 'Envoyer le message' : 'Send message'}
+                {isSending
+                  ? locale === 'fr' ? 'Envoi en cours...' : 'Sending...'
+                  : locale === 'fr' ? 'Envoyer le message' : 'Send message'}
               </Button>
             </form>
           )}
