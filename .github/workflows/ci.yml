@@ -1,0 +1,45 @@
+name: CI — Validation Build & TypeScript
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Typecheck, Lint & Build
+    runs-on: ubuntu-latest
+
+    env:
+      DATABASE_URL: "postgresql://ci:ci@localhost:5432/ci_db?sslmode=require"
+      AUTH_SECRET: "ci-verification-secret-key-2026"
+      NEXT_PUBLIC_SITE_URL: "https://vercel.app"
+
+    steps:
+      - name: Récupération du dépôt
+        uses: actions/checkout@v4
+
+      - name: Configuration de pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Configuration de Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Installation des dépendances
+        run: pnpm install --frozen-lockfile
+
+      - name: Génération du client Prisma
+        run: pnpm exec prisma generate
+
+      - name: Vérification stricte TypeScript
+        run: pnpm exec tsc --noEmit
+
+      - name: Vérification ESLint
+        run: pnpm lint
+
+      - name: Compilation de production Next.js
+        run: pnpm build
