@@ -2,7 +2,7 @@ import { PrismaClient } from '@prisma/client';
 import { PrismaNeonHTTP } from '@prisma/adapter-neon';
 import { neonConfig } from '@neondatabase/serverless';
 
-neonConfig.fetchFunction = async (url, init) => {
+neonConfig.fetchFunction = async (url: RequestInfo | URL, init?: RequestInit) => {
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       return await fetch(url, init);
