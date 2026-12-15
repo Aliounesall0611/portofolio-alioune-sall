@@ -26,12 +26,19 @@ export function Navbar() {
     <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Identité / Logo */}
-        <Link href="/" className="flex items-center gap-2 font-mono text-lg font-bold tracking-tight">
-          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary/15 text-primary border border-primary/30">
-            AS
-          </span>
-          <span className="hidden sm:inline-block">Alioune.Sall</span>
+                <Link
+          href="/"
+          className="group flex items-center font-mono text-sm font-bold tracking-tight sm:text-base"
+          aria-label="Alioune Sall — Accueil"
+        >
+          <span className="text-muted-foreground transition-colors group-hover:text-primary">&lt;</span>
+          <span className="text-foreground">Alioune</span>
+          <span className="ml-1.5 text-primary">lastName</span>
+          <span className="text-muted-foreground">=</span>
+          <span className="text-emerald-400">&quot;SALL&quot;</span>
+          <span className="ml-1 text-muted-foreground transition-colors group-hover:text-primary">/&gt;</span>
         </Link>
+
 
         {/* Liens Desktop */}
         <nav className="hidden md:flex items-center gap-6">
