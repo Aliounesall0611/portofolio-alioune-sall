@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { createAdminSession, destroyAdminSession, getAdminSession } from '@/lib/auth';
+import { Resend } from 'resend';
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -86,6 +87,9 @@ export async function createProjectAction(formData: FormData) {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
 
+  const imageUrl = String(formData.get('imageUrl') || '').trim() || null;
+
+
   const project = await prisma.project.create({
     data: {
       slug: `${slug}-${Date.now().toString().slice(-4)}`,
@@ -93,6 +97,7 @@ export async function createProjectAction(formData: FormData) {
       status: 'completed',
       year,
       stack,
+      imageUrl,
       githubUrl,
       titleFr,
       subtitleFr,
@@ -156,10 +161,161 @@ export async function submitContactMessageAction(formData: FormData) {
     return { ok: false };
   }
 
-  await prisma.contactMessage.create({
-    data: { name, email, subject, message },
-  });
+  // 1. Enregistrement en base de données (tolérant aux latences réseau)
+  try {
+    await prisma.contactMessage.create({
+      data: { name, email, subject, message },
+    });
+  } catch (dbError) {
+    console.error('Erreur temporaire base de données Neon:', dbError);
+  }
+
+  // 2. Notification directe dans votre boîte mail Gmail via Resend
+  if (process.env.RESEND_API_KEY) {
+    try {
+      const resend = new Resend(process.env.RESEND_API_KEY);
+      await resend.emails.send({
+        from: 'Portfolio Alioune Sall <onboarding@resend.dev>',
+        to: 'sallalioune57@gmail.com',
+        replyTo: email,
+        subject: `[Portfolio] ${subject} — ${name}`,
+        text: `Nouveau message reçu depuis votre portfolio :\n\nNom : ${name}\nEmail : ${email}\nSujet : ${subject}\n\nMessage :\n${message}`,
+      });
+    } catch (mailError) {
+      console.error('Erreur envoi email Resend:', mailError);
+    }
+  }
 
   revalidatePath('/admin');
   return { ok: true };
+}
+
+
+//Marquer les messages comme lus 
+export async function markAllMessagesReadAction() {
+  const session = await getAdminSession();
+  if (!session) redirect('/admin/login');
+
+  await prisma.contactMessage.updateMany({
+    where: { read: false },
+    data: { read: true },
+  });
+
+  revalidatePath('/admin');
+}
+
+
+export async function createSkillAction(formData: FormData) {
+  const session = await getAdminSession();
+  if (!session) redirect('/admin/login');
+
+  const name = String(formData.get('name') || '').trim();
+  const categoryId = String(formData.get('categoryId') || '').trim();
+
+  if (!name || !categoryId) return;
+
+  const skill = await prisma.skill.create({
+    data: { name, categoryId },
+  });
+
+  await prisma.auditLog.create({
+    data: {
+      action: 'CREATE',
+      entity: 'Skill',
+      entityId: skill.id,
+      details: `Ajout compétence : ${skill.name}`,
+      adminUserId: session.userId,
+    },
+  });
+
+  revalidatePath('/admin');
+  revalidatePath('/fr');
+  revalidatePath('/en');
+  revalidatePath('/fr/competences');
+  revalidatePath('/en/competences');
+}
+
+export async function deleteSkillAction(formData: FormData) {
+  const session = await getAdminSession();
+  if (!session) redirect('/admin/login');
+
+  const id = String(formData.get('id') || '');
+  if (!id) return;
+
+  const deleted = await prisma.skill.delete({ where: { id } });
+
+  await prisma.auditLog.create({
+    data: {
+      action: 'DELETE',
+      entity: 'Skill',
+      entityId: id,
+      details: `Suppression compétence : ${deleted.name}`,
+      adminUserId: session.userId,
+    },
+  });
+
+  revalidatePath('/admin');
+  revalidatePath('/fr');
+  revalidatePath('/en');
+  revalidatePath('/fr/competences');
+  revalidatePath('/en/competences');
+}
+
+export async function createCertificationAction(formData: FormData) {
+  const session = await getAdminSession();
+  if (!session) redirect('/admin/login');
+
+  const titleFr = String(formData.get('titleFr') || '').trim();
+  const titleEn = String(formData.get('titleEn') || '').trim() || null;
+  const issuer = String(formData.get('issuer') || '').trim();
+  const year = String(formData.get('year') || '2026').trim();
+  const verifyUrl = String(formData.get('verifyUrl') || '').trim() || null;
+
+  if (!titleFr || !issuer) return;
+
+  const cert = await prisma.certification.create({
+    data: { titleFr, titleEn, issuer, year, verifyUrl },
+  });
+
+  await prisma.auditLog.create({
+    data: {
+      action: 'CREATE',
+      entity: 'Certification',
+      entityId: cert.id,
+      details: `Ajout certification : ${cert.titleFr}`,
+      adminUserId: session.userId,
+    },
+  });
+
+  revalidatePath('/admin');
+  revalidatePath('/fr');
+  revalidatePath('/en');
+  revalidatePath('/fr/competences');
+  revalidatePath('/en/competences');
+}
+
+export async function deleteCertificationAction(formData: FormData) {
+  const session = await getAdminSession();
+  if (!session) redirect('/admin/login');
+
+  const id = String(formData.get('id') || '');
+  if (!id) return;
+
+  const deleted = await prisma.certification.delete({ where: { id } });
+
+  await prisma.auditLog.create({
+    data: {
+      action: 'DELETE',
+      entity: 'Certification',
+      entityId: id,
+      details: `Suppression certification : ${deleted.titleFr}`,
+      adminUserId: session.userId,
+    },
+  });
+
+  revalidatePath('/admin');
+  revalidatePath('/fr');
+  revalidatePath('/en');
+  revalidatePath('/fr/competences');
+  revalidatePath('/en/competences');
 }

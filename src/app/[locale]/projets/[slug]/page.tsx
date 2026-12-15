@@ -1,9 +1,11 @@
 import { getLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Link } from '@/i18n/navigation';
-import { PROJECTS } from '@/data/portfolio-data';
+import { prisma } from '@/lib/prisma';
 import { ArrowLeft, CheckCircle2, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+
+export const dynamic = 'force-dynamic';
 
 export default async function ProjectDetailPage({
   params,
@@ -12,15 +14,32 @@ export default async function ProjectDetailPage({
 }) {
   const { slug } = await params;
   const locale = (await getLocale()) as 'fr' | 'en';
-  const project = PROJECTS.find((p) => p.slug === slug);
+  const project = await prisma.project.findUnique({
+    where: { slug },
+  });
 
   if (!project) {
     notFound();
   }
 
+  const title = locale === 'en' && project.titleEn ? project.titleEn : project.titleFr;
+  const subtitle = locale === 'en' && project.subtitleEn ? project.subtitleEn : project.subtitleFr;
+  const problem = locale === 'en' && project.problemEn ? project.problemEn : project.problemFr;
+  const objectives =
+    locale === 'en' && project.objectivesEn.length > 0
+      ? project.objectivesEn
+      : project.objectivesFr;
+  const description =
+    locale === 'en' && project.descriptionEn ? project.descriptionEn : project.descriptionFr;
+
   return (
     <article className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
-      <Button asChild variant="ghost" size="sm" className="mb-8 gap-2 text-muted-foreground hover:text-primary">
+      <Button
+        asChild
+        variant="ghost"
+        size="sm"
+        className="mb-8 gap-2 text-muted-foreground hover:text-primary"
+      >
         <Link href="/projets">
           <ArrowLeft className="h-4 w-4" />
           {locale === 'fr' ? 'Retour aux projets' : 'Back to projects'}
@@ -33,15 +52,17 @@ export default async function ProjectDetailPage({
           <span>•</span>
           <span>
             {project.status === 'completed'
-              ? locale === 'fr' ? 'Projet réalisé' : 'Completed project'
-              : locale === 'fr' ? 'En cours' : 'In progress'}
+              ? locale === 'fr'
+                ? 'Projet réalisé'
+                : 'Completed project'
+              : locale === 'fr'
+                ? 'En cours'
+                : 'In progress'}
           </span>
         </div>
 
-        <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
-          {project[locale].title}
-        </h1>
-        <p className="text-lg text-muted-foreground">{project[locale].subtitle}</p>
+        <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">{title}</h1>
+        <p className="text-lg text-muted-foreground">{subtitle}</p>
 
         <div className="flex flex-wrap gap-2 pt-2">
           {project.stack.map((tech) => (
@@ -66,12 +87,23 @@ export default async function ProjectDetailPage({
         )}
       </header>
 
+      {/* Bannière visuelle du projet si renseignée */}
+      {project.imageUrl && (
+        <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-card shadow-lg">
+          <img
+            src={project.imageUrl}
+            alt={title}
+            className="max-h-[440px] w-full object-cover"
+          />
+        </div>
+      )}
+
       <div className="mt-10 space-y-10">
         <section className="rounded-xl border border-border bg-card/60 p-6">
           <h2 className="mb-3 text-lg font-semibold text-primary">
             {locale === 'fr' ? '1. Problématique' : '1. Problem Statement'}
           </h2>
-          <p className="leading-relaxed text-muted-foreground">{project[locale].problem}</p>
+          <p className="leading-relaxed text-muted-foreground">{problem}</p>
         </section>
 
         <section className="rounded-xl border border-border bg-card/60 p-6">
@@ -79,7 +111,7 @@ export default async function ProjectDetailPage({
             {locale === 'fr' ? '2. Objectifs du système' : '2. System Objectives'}
           </h2>
           <ul className="space-y-3">
-            {project[locale].objectives.map((obj, idx) => (
+            {objectives.map((obj, idx) => (
               <li key={idx} className="flex items-start gap-3 text-muted-foreground">
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                 <span>{obj}</span>
@@ -92,7 +124,7 @@ export default async function ProjectDetailPage({
           <h2 className="text-xl font-semibold text-foreground">
             {locale === 'fr' ? '3. Architecture & Réalisation' : '3. Architecture & Implementation'}
           </h2>
-          <p className="leading-relaxed text-muted-foreground">{project[locale].description}</p>
+          <p className="leading-relaxed text-muted-foreground">{description}</p>
         </section>
       </div>
     </article>

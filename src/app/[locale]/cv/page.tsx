@@ -134,11 +134,19 @@ export default function CVStudioPage() {
         </aside>
 
         {/* PRÉVISUALISATION A4 EN DIRECT (8 colonnes) */}
-        <div className="lg:col-span-8 overflow-hidden rounded-xl border border-border bg-card/50 shadow-lg">
-          <PDFViewer className="h-[780px] w-full border-0">
-            {doc}
-          </PDFViewer>
+        <div className="lg:col-span-8 space-y-3">
+          <p className="rounded-lg border border-primary/30 bg-primary/10 px-3.5 py-2 text-xs text-primary lg:hidden">
+            {defaultLocale === 'fr'
+              ? 'Astuce mobile : utilisez le bouton « Télécharger le PDF (A4) » en haut pour ouvrir le document en plein écran.'
+              : 'Mobile tip: use the “Download PDF (A4)” button above to open the document in full screen.'}
+          </p>
+          <div className="overflow-hidden rounded-xl border border-border bg-card/50 shadow-lg">
+            <PDFViewer className="h-[460px] w-full border-0 sm:h-[620px] lg:h-[780px]">
+              {doc}
+            </PDFViewer>
+          </div>
         </div>
+
       </div>
     </div>
   );

@@ -2,9 +2,9 @@
 
 import * as React from 'react';
 import { Moon, Sun, Monitor } from 'lucide-react';
-import { useTheme } from 'next-themes';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { useTheme } from '@/components/providers/theme-provider';
 
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();

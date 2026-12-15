@@ -1,5 +1,18 @@
 import { PrismaClient } from '@prisma/client';
 import { PrismaNeonHTTP } from '@prisma/adapter-neon';
+import { neonConfig } from '@neondatabase/serverless';
+
+neonConfig.fetchFunction = async (url, init) => {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      return await fetch(url, init);
+    } catch (err) {
+      if (attempt === 3) throw err;
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+    }
+  }
+  return fetch(url, init);
+};
 
 const connectionString = process.env.DATABASE_URL!;
 const adapter = new PrismaNeonHTTP(connectionString, {});
