@@ -31,20 +31,22 @@ function CameraRig() {
   useFrame((state) => {
     const p = scrollProgress.current;
     const isMobile = viewport.width < 5.5;
-    const focusX = isMobile ? 0.65 : 2.4;
-    const focusY = isMobile ? 1.45 : 0.15;
+    const focusX = isMobile ? 0.55 : 2.15;
+    const focusY = isMobile ? 1.35 : 0.0;
 
     const diveFactor = Math.min(p * 2.5, 1);
-    const targetX = THREE.MathUtils.lerp(0, focusX, diveFactor) + state.pointer.x * 0.25;
-    const targetY = THREE.MathUtils.lerp(0, focusY, diveFactor) - p * 0.4 + state.pointer.y * 0.2;
-    const targetZ = 6.2 - p * 14.5;
+    const targetX = THREE.MathUtils.lerp(0, focusX, diveFactor) + state.pointer.x * 0.18;
+    const targetY = THREE.MathUtils.lerp(0, focusY, diveFactor) + state.pointer.y * 0.15;
+    const targetZ = 6.5 - p * 14.5;
 
     camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetX, 0.06);
     camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetY, 0.06);
     camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetZ, 0.06);
+
+    // La caméra regarde droit devant pour garder l'œil parfaitement vertical et face à l'utilisateur
     camera.lookAt(
-      THREE.MathUtils.lerp(0.5, focusX, diveFactor),
-      THREE.MathUtils.lerp(0.1, focusY, diveFactor) - p * 0.4,
+      THREE.MathUtils.lerp(0, focusX, diveFactor),
+      THREE.MathUtils.lerp(0, focusY, diveFactor),
       targetZ - 6
     );
   });
@@ -131,7 +133,7 @@ function AkatsukiClouds({ isDark }: { isDark: boolean }) {
   );
 }
 
-/* 1. MANGEKYŌ SHARINGAN D'ITACHI (Premier plan — Hero) */
+/* 1. MANGEKYŌ SHARINGAN D'ITACHI (Bien droit, équilibré à droite) */
 function ItachiMangekyo({ isDark }: { isDark: boolean }) {
   const { viewport } = useThree();
   const containerRef = React.useRef<THREE.Group>(null);
@@ -139,9 +141,9 @@ function ItachiMangekyo({ isDark }: { isDark: boolean }) {
   const outerRingRef = React.useRef<THREE.Mesh>(null);
 
   const isMobile = viewport.width < 5.5;
-  const posX = isMobile ? 0.65 : 2.4;
-  const posY = isMobile ? 1.45 : 0.15;
-  const eyeScale = isMobile ? 0.58 : 1;
+  const posX = isMobile ? 0.55 : 2.15;
+  const posY = isMobile ? 1.35 : 0.0;
+  const eyeScale = isMobile ? 0.52 : 0.88;
 
   const crimsonColor = isDark ? '#EF4444' : '#DC2626';
   const darkMetal = isDark ? '#141418' : '#1E293B';
@@ -171,14 +173,15 @@ function ItachiMangekyo({ isDark }: { isDark: boolean }) {
       outerRingRef.current.rotation.z += delta * 0.2;
     }
     if (containerRef.current) {
+      // Inclinaison très légère au survol pour qu'il reste bien droit par défaut
       containerRef.current.rotation.y = THREE.MathUtils.lerp(
         containerRef.current.rotation.y,
-        state.pointer.x * 0.3,
+        state.pointer.x * 0.15,
         0.05
       );
       containerRef.current.rotation.x = THREE.MathUtils.lerp(
         containerRef.current.rotation.x,
-        state.pointer.y * 0.2,
+        -state.pointer.y * 0.12,
         0.05
       );
     }
@@ -187,10 +190,10 @@ function ItachiMangekyo({ isDark }: { isDark: boolean }) {
   const angles = [0, (Math.PI * 2) / 3, (Math.PI * 4) / 3];
 
   return (
-    <Float speed={1.5} rotationIntensity={0.1} floatIntensity={0.3}>
+    <Float speed={1.2} rotationIntensity={0.04} floatIntensity={0.2}>
       <group
         ref={containerRef}
-        position={[posX, posY, 0.5]}
+        position={[posX, posY, 0.4]}
         scale={[eyeScale, eyeScale, eyeScale]}
       >
         <mesh position={[0, 0, -0.05]}>
