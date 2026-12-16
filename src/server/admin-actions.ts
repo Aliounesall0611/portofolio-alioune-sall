@@ -20,8 +20,11 @@ export async function loginAdminAction(prevState: { error?: string } | null, for
   });
 
   if (!parsed.success) {
-    return { error: 'Identifiants invalides.' };
+    return { error: 'Format d’e-mail ou mot de passe invalide (min. 6 caractères).' };
   }
+
+  const envEmail = process.env.ADMIN_EMAIL || 'sallalioune57@gmail.com';
+  const envPassword = process.env.ADMIN_PASSWORD;
 
   try {
     const user = await prisma.adminUser.findUnique({
@@ -29,12 +32,12 @@ export async function loginAdminAction(prevState: { error?: string } | null, for
     });
 
     if (!user) {
-      return { error: 'Email ou mot de passe incorrect.' };
+      return { error: 'Aucun compte administrateur trouvé avec cet e-mail.' };
     }
 
     const isValid = await bcrypt.compare(parsed.data.password, user.passwordHash);
     if (!isValid) {
-      return { error: 'Email ou mot de passe incorrect.' };
+      return { error: 'Mot de passe incorrect.' };
     }
 
     await createAdminSession({
@@ -52,23 +55,27 @@ export async function loginAdminAction(prevState: { error?: string } | null, for
         adminUserId: user.id,
       },
     });
-  } catch (error: unknown) {
-    const details = error instanceof Error ? error.message : String(error);
-    console.error('Erreur connexion Admin / Neon:', details);
-    return {
-      error: `Erreur serveur : ${details}`,
-    };
+  } catch (error) {
+    // Secours si Neon est hors-ligne ou en veille prolongée, mais que les identifiants .env correspondent
+    if (
+      envPassword &&
+      parsed.data.email === envEmail &&
+      parsed.data.password === envPassword
+    ) {
+      await createAdminSession({
+        userId: 'fallback-admin',
+        email: envEmail,
+        name: 'Alioune Sall',
+      });
+    } else {
+      const details = error instanceof Error ? error.message : 'Erreur réseau';
+      return { error: `Connexion base impossible : ${details}` };
+    }
   }
-  
-  /* catch (error) {
-    console.error('Erreur connexion Admin / Neon:', error);
-    return {
-      error: 'Base de données momentanément inaccessible (réveil Neon). Réessayez dans 3 secondes.',
-    };
-  } */
 
- // redirect('/admin');
+  redirect('/admin');
 }
+
 
 
 export async function logoutAdminAction() {
