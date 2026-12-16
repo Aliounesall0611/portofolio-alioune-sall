@@ -23,37 +23,45 @@ export async function loginAdminAction(prevState: { error?: string } | null, for
     return { error: 'Identifiants invalides.' };
   }
 
-  const user = await prisma.adminUser.findUnique({
-    where: { email: parsed.data.email },
-  });
+  try {
+    const user = await prisma.adminUser.findUnique({
+      where: { email: parsed.data.email },
+    });
 
-  if (!user) {
-    return { error: 'Email ou mot de passe incorrect.' };
+    if (!user) {
+      return { error: 'Email ou mot de passe incorrect.' };
+    }
+
+    const isValid = await bcrypt.compare(parsed.data.password, user.passwordHash);
+    if (!isValid) {
+      return { error: 'Email ou mot de passe incorrect.' };
+    }
+
+    await createAdminSession({
+      userId: user.id,
+      email: user.email,
+      name: user.name,
+    });
+
+    await prisma.auditLog.create({
+      data: {
+        action: 'LOGIN',
+        entity: 'AdminUser',
+        entityId: user.id,
+        details: 'Connexion au tableau de bord',
+        adminUserId: user.id,
+      },
+    });
+  } catch (error) {
+    console.error('Erreur connexion Admin / Neon:', error);
+    return {
+      error: 'Base de données momentanément inaccessible (réveil Neon). Réessayez dans 3 secondes.',
+    };
   }
-
-  const isValid = await bcrypt.compare(parsed.data.password, user.passwordHash);
-  if (!isValid) {
-    return { error: 'Email ou mot de passe incorrect.' };
-  }
-
-  await createAdminSession({
-    userId: user.id,
-    email: user.email,
-    name: user.name,
-  });
-
-  await prisma.auditLog.create({
-    data: {
-      action: 'LOGIN',
-      entity: 'AdminUser',
-      entityId: user.id,
-      details: 'Connexion au tableau de bord',
-      adminUserId: user.id,
-    },
-  });
 
   redirect('/admin');
 }
+
 
 export async function logoutAdminAction() {
   await destroyAdminSession();
