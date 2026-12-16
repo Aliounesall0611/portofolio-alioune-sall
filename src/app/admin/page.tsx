@@ -45,6 +45,27 @@ export default async function AdminDashboardPage() {
     redirect('/admin/login');
   }
 
+    try {
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS "Certification" (
+        "id" TEXT NOT NULL,
+        "titleFr" TEXT NOT NULL,
+        "titleEn" TEXT,
+        "issuer" TEXT NOT NULL,
+        "year" TEXT NOT NULL,
+        "credentialId" TEXT,
+        "verifyUrl" TEXT,
+        "order" INTEGER NOT NULL DEFAULT 0,
+        "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT "Certification_pkey" PRIMARY KEY ("id")
+      );
+    `);
+  } catch (e) {
+    console.error('Info table Certification:', e);
+  }
+
+
   // 2. RÉCUPÉRATION DES DONNÉES
   const [
     projects,
