@@ -52,14 +52,22 @@ export async function loginAdminAction(prevState: { error?: string } | null, for
         adminUserId: user.id,
       },
     });
-  } catch (error) {
+  } catch (error: unknown) {
+    const details = error instanceof Error ? error.message : String(error);
+    console.error('Erreur connexion Admin / Neon:', details);
+    return {
+      error: `Erreur serveur : ${details}`,
+    };
+  }
+  
+  /* catch (error) {
     console.error('Erreur connexion Admin / Neon:', error);
     return {
       error: 'Base de données momentanément inaccessible (réveil Neon). Réessayez dans 3 secondes.',
     };
-  }
+  } */
 
-  redirect('/admin');
+ // redirect('/admin');
 }
 
 
