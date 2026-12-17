@@ -34,6 +34,8 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { BlogCrudSection } from '@/components/admin/blog-crud-section';
+
 
 export const dynamic = 'force-dynamic';
 
@@ -100,6 +102,40 @@ export default async function AdminDashboardPage() {
       prisma.contactMessage.findMany({ orderBy: { createdAt: 'desc' }, take: 12 }),
       prisma.auditLog.findMany({ orderBy: { createdAt: 'desc' }, take: 8 }),
     ]);
+
+    await prisma.$executeRawUnsafe(`
+  CREATE TABLE IF NOT EXISTS "BlogPost" (
+    "id" TEXT NOT NULL,
+    "slug" TEXT NOT NULL,
+    "published" BOOLEAN NOT NULL DEFAULT true,
+    "tags" TEXT[],
+    "titleFr" TEXT NOT NULL,
+    "excerptFr" TEXT NOT NULL,
+    "contentFr" TEXT NOT NULL,
+    "titleEn" TEXT,
+    "excerptEn" TEXT,
+    "contentEn" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "BlogPost_pkey" PRIMARY KEY ("id")
+  );
+`);
+await prisma.$executeRawUnsafe(`
+  CREATE UNIQUE INDEX IF NOT EXISTS "BlogPost_slug_key" ON "BlogPost"("slug");
+`);
+
+[projects, skillCategories, certifications, messages, auditLogs, blogPosts] = await Promise.all([
+  prisma.project.findMany({ orderBy: { createdAt: 'desc' } }),
+  prisma.skillCategory.findMany({
+    orderBy: { order: 'asc' },
+    include: { skills: { orderBy: { order: 'asc' } } },
+  }),
+  prisma.certification.findMany({ orderBy: { createdAt: 'desc' } }),
+  prisma.contactMessage.findMany({ orderBy: { createdAt: 'desc' }, take: 12 }),
+  prisma.auditLog.findMany({ orderBy: { createdAt: 'desc' }, take: 8 }),
+  prisma.blogPost.findMany({ orderBy: { createdAt: 'desc' } }),
+]);
+
   } catch (err) {
     dbErrorMessage = err instanceof Error ? err.message : String(err);
     console.error('Erreur chargement dashboard admin:', dbErrorMessage);
@@ -141,12 +177,13 @@ export default async function AdminDashboardPage() {
               Projets & Carrousel
             </a>
             <a
-              href="#blog"
-              className="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:bg-card hover:text-foreground"
-            >
-              <BookOpen className="h-4 w-4 text-primary/80" />
-              Articles de Blog
-            </a>
+  href="#blog"
+  className="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:bg-card hover:text-foreground"
+>
+  <BookOpen className="h-4 w-4 text-primary/80" />
+  Articles de Blog
+</a>
+
             <a
               href="#skills-certs"
               className="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:bg-card hover:text-foreground"
@@ -154,6 +191,9 @@ export default async function AdminDashboardPage() {
               <Award className="h-4 w-4 text-primary/80" />
               Compétences & Certifs
             </a>
+
+            <BlogCrudSection posts={blogPosts} />
+
             <a
               href="#messages"
               className="flex items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:bg-card hover:text-foreground"
