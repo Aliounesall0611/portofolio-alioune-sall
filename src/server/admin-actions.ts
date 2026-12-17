@@ -342,3 +342,94 @@ export async function deleteCertificationAction(formData: FormData) {
   revalidatePath('/fr/competences');
   revalidatePath('/en/competences');
 }
+
+//ajouts des fonctions de modifications pour les projets et les cerfications
+export async function updateProjectAction(formData: FormData) {
+  const session = await getAdminSession();
+  if (!session) redirect('/admin/login');
+
+  const id = String(formData.get('id') || '').trim();
+  const titleFr = String(formData.get('titleFr') || '').trim();
+  const subtitleFr = String(formData.get('subtitleFr') || '').trim();
+  const descriptionFr = String(formData.get('descriptionFr') || '').trim();
+  const titleEn = String(formData.get('titleEn') || '').trim() || null;
+  const subtitleEn = String(formData.get('subtitleEn') || '').trim() || null;
+  const year = String(formData.get('year') || '2026').trim();
+  const status = String(formData.get('status') || 'completed').trim();
+  const githubUrl = String(formData.get('githubUrl') || '').trim() || null;
+  const demoUrl = String(formData.get('demoUrl') || '').trim() || null;
+  const imageUrl = String(formData.get('imageUrl') || '').trim() || null;
+  const stackRaw = String(formData.get('stack') || '');
+  const stack = stackRaw
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (!id || !titleFr || !subtitleFr || !descriptionFr) return;
+
+  const updated = await prisma.project.update({
+    where: { id },
+    data: {
+      titleFr,
+      subtitleFr,
+      descriptionFr,
+      titleEn,
+      subtitleEn,
+      year,
+      status,
+      githubUrl,
+      demoUrl,
+      imageUrl,
+      stack,
+    },
+  });
+
+  await prisma.auditLog.create({
+    data: {
+      action: 'UPDATE',
+      entity: 'Project',
+      entityId: id,
+      details: `Modification du projet : ${updated.titleFr}`,
+      adminUserId: session.userId,
+    },
+  });
+
+  revalidatePath('/admin');
+  revalidatePath('/fr');
+  revalidatePath('/en');
+  revalidatePath('/fr/projets');
+  revalidatePath('/en/projets');
+}
+
+export async function updateCertificationAction(formData: FormData) {
+  const session = await getAdminSession();
+  if (!session) redirect('/admin/login');
+
+  const id = String(formData.get('id') || '').trim();
+  const titleFr = String(formData.get('titleFr') || '').trim();
+  const titleEn = String(formData.get('titleEn') || '').trim() || null;
+  const issuer = String(formData.get('issuer') || '').trim();
+  const year = String(formData.get('year') || '2026').trim();
+  const verifyUrl = String(formData.get('verifyUrl') || '').trim() || null;
+
+  if (!id || !titleFr || !issuer) return;
+
+  const updated = await prisma.certification.update({
+    where: { id },
+    data: { titleFr, titleEn, issuer, year, verifyUrl },
+  });
+
+  await prisma.auditLog.create({
+    data: {
+      action: 'UPDATE',
+      entity: 'Certification',
+      entityId: id,
+      details: `Modification certification : ${updated.titleFr}`,
+      adminUserId: session.userId,
+    },
+  });
+
+  revalidatePath('/admin');
+  revalidatePath('/fr');
+  revalidatePath('/en');
+}

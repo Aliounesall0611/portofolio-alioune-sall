@@ -13,6 +13,11 @@ import {
 import { NotificationBell } from '@/components/admin/notification-bell';
 import { DeleteProjectButton } from '@/components/admin/delete-project-button';
 import {
+  EditableProjectCard,
+  EditableCertificationCard,
+} from '@/components/admin/editable-items';
+
+import {
   LogOut,
   FolderGit2,
   Mail,
@@ -358,61 +363,9 @@ export default async function AdminDashboardPage() {
               </div>
 
               <div className="space-y-3.5">
-                {projects.map((proj) => {
-                  const hasEn = Boolean(proj.titleEn && proj.subtitleEn);
-                  return (
-                    <div
-                      key={proj.id}
-                      className="group flex items-start justify-between gap-4 rounded-2xl border border-border bg-card/80 p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg hover:shadow-primary/10"
-                    >
-                      <div className="space-y-2">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="font-bold text-foreground transition-colors group-hover:text-primary">
-                            {proj.titleFr}
-                          </h3>
-                          <span className="font-mono text-xs text-muted-foreground">
-                            ({proj.year})
-                          </span>
-                          {hasEn ? (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 font-mono text-[10px] font-medium text-primary">
-                              <CheckCircle2 className="h-3 w-3" /> FR + EN
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[10px] font-medium text-amber-500">
-                              <AlertCircle className="h-3 w-3" /> EN manquant
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-xs text-muted-foreground">{proj.subtitleFr}</p>
-                        <div className="flex flex-wrap gap-1.5 pt-1">
-                          {proj.stack.map((tech) => (
-                            <span
-                              key={tech}
-                              className="rounded-md border border-border bg-background/80 px-2.5 py-0.5 font-mono text-[10px] text-muted-foreground"
-                            >
-                              {tech}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-1">
-                        <Button
-                          asChild
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 rounded-lg text-muted-foreground hover:text-primary"
-                          title="Voir sur le site"
-                        >
-                          <Link href={`/fr/projets/${proj.slug}`} target="_blank">
-                            <ExternalLink className="h-4 w-4" />
-                          </Link>
-                        </Button>
-                        <DeleteProjectButton id={proj.id} title={proj.titleFr} />
-                      </div>
-                    </div>
-                  );
-                })}
+               {projects.map((proj) => (
+                  <EditableProjectCard key={proj.id} proj={proj} />
+                ))}
               </div>
             </div>
           </section>
@@ -548,29 +501,7 @@ export default async function AdminDashboardPage() {
                   </p>
                 ) : (
                   certifications.map((cert) => (
-                    <div
-                      key={cert.id}
-                      className="flex items-center justify-between rounded-xl border border-border bg-background/60 p-3 text-xs"
-                    >
-                      <div>
-                        <p className="font-bold text-foreground">{cert.titleFr}</p>
-                        <p className="text-muted-foreground">
-                          {cert.issuer} • <span className="font-mono text-primary">{cert.year}</span>
-                        </p>
-                      </div>
-                      <form action={deleteCertificationAction}>
-                        <input type="hidden" name="id" value={cert.id} />
-                        <Button
-                          type="submit"
-                          variant="ghost"
-                          size="icon"
-                          className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                          title="Supprimer"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                      </form>
-                    </div>
+                    <EditableCertificationCard key={cert.id} cert={cert} />
                   ))
                 )}
               </div>
