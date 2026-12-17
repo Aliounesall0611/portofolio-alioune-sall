@@ -8,15 +8,13 @@ import {
   createSkillAction,
   deleteSkillAction,
   createCertificationAction,
-  deleteCertificationAction,
-  createBlogPostAction,
 } from '@/server/admin-actions';
 import { NotificationBell } from '@/components/admin/notification-bell';
 import {
   EditableProjectCard,
   EditableCertificationCard,
 } from '@/components/admin/editable-items';
-import { EditableBlogCard } from '@/components/admin/editable-blog-card';
+import { BlogCrudSection } from '@/components/admin/blog-crud-section';
 import {
   LogOut,
   FolderGit2,
@@ -34,15 +32,10 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { BlogCrudSection } from '@/components/admin/blog-crud-section';
-
 
 export const dynamic = 'force-dynamic';
 
-
 export default async function AdminDashboardPage() {
-  let blogPosts: Awaited<ReturnType<typeof prisma.blogPost.findMany>> = [];
-
   const session = await getAdminSession();
   if (!session) {
     redirect('/admin/login');
@@ -57,25 +50,10 @@ export default async function AdminDashboardPage() {
   let certifications: Awaited<ReturnType<typeof prisma.certification.findMany>> = [];
   let messages: Awaited<ReturnType<typeof prisma.contactMessage.findMany>> = [];
   let auditLogs: Awaited<ReturnType<typeof prisma.auditLog.findMany>> = [];
+  let blogPosts: Awaited<ReturnType<typeof prisma.blogPost.findMany>> = [];
   let dbErrorMessage: string | null = null;
 
   try {
-     ` CREATE TABLE IF NOT EXISTS "BlogPost" (
-        "id" TEXT NOT NULL,
-        "slug" TEXT NOT NULL,
-        "published" BOOLEAN NOT NULL DEFAULT true,
-        "tags" TEXT[],
-        "titleFr" TEXT NOT NULL,
-        "excerptFr" TEXT NOT NULL,
-        "contentFr" TEXT NOT NULL,
-        "titleEn" TEXT,
-        "excerptEn" TEXT,
-        "contentEn" TEXT,
-        "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        CONSTRAINT "BlogPost_pkey" PRIMARY KEY ("id")
-      );`
-
     await prisma.$executeRawUnsafe(`
       CREATE TABLE IF NOT EXISTS "Certification" (
         "id" TEXT NOT NULL,
@@ -92,7 +70,29 @@ export default async function AdminDashboardPage() {
       );
     `);
 
-    [projects, skillCategories, certifications, messages, auditLogs] = await Promise.all([
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS "BlogPost" (
+        "id" TEXT NOT NULL,
+        "slug" TEXT NOT NULL,
+        "published" BOOLEAN NOT NULL DEFAULT true,
+        "tags" TEXT[],
+        "titleFr" TEXT NOT NULL,
+        "excerptFr" TEXT NOT NULL,
+        "contentFr" TEXT NOT NULL,
+        "titleEn" TEXT,
+        "excerptEn" TEXT,
+        "contentEn" TEXT,
+        "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT "BlogPost_pkey" PRIMARY KEY ("id")
+      );
+    `);
+
+    await prisma.$executeRawUnsafe(`
+      CREATE UNIQUE INDEX IF NOT EXISTS "BlogPost_slug_key" ON "BlogPost"("slug");
+    `);
+
+    [projects, skillCategories, certifications, messages, auditLogs, blogPosts] = await Promise.all([
       prisma.project.findMany({ orderBy: { createdAt: 'desc' } }),
       prisma.skillCategory.findMany({
         orderBy: { order: 'asc' },
@@ -101,41 +101,8 @@ export default async function AdminDashboardPage() {
       prisma.certification.findMany({ orderBy: { createdAt: 'desc' } }),
       prisma.contactMessage.findMany({ orderBy: { createdAt: 'desc' }, take: 12 }),
       prisma.auditLog.findMany({ orderBy: { createdAt: 'desc' }, take: 8 }),
+      prisma.blogPost.findMany({ orderBy: { createdAt: 'desc' } }),
     ]);
-
-    await prisma.$executeRawUnsafe(`
-  CREATE TABLE IF NOT EXISTS "BlogPost" (
-    "id" TEXT NOT NULL,
-    "slug" TEXT NOT NULL,
-    "published" BOOLEAN NOT NULL DEFAULT true,
-    "tags" TEXT[],
-    "titleFr" TEXT NOT NULL,
-    "excerptFr" TEXT NOT NULL,
-    "contentFr" TEXT NOT NULL,
-    "titleEn" TEXT,
-    "excerptEn" TEXT,
-    "contentEn" TEXT,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT "BlogPost_pkey" PRIMARY KEY ("id")
-  );
-`);
-await prisma.$executeRawUnsafe(`
-  CREATE UNIQUE INDEX IF NOT EXISTS "BlogPost_slug_key" ON "BlogPost"("slug");
-`);
-
-[projects, skillCategories, certifications, messages, auditLogs, blogPosts] = await Promise.all([
-  prisma.project.findMany({ orderBy: { createdAt: 'desc' } }),
-  prisma.skillCategory.findMany({
-    orderBy: { order: 'asc' },
-    include: { skills: { orderBy: { order: 'asc' } } },
-  }),
-  prisma.certification.findMany({ orderBy: { createdAt: 'desc' } }),
-  prisma.contactMessage.findMany({ orderBy: { createdAt: 'desc' }, take: 12 }),
-  prisma.auditLog.findMany({ orderBy: { createdAt: 'desc' }, take: 8 }),
-  prisma.blogPost.findMany({ orderBy: { createdAt: 'desc' } }),
-]);
-
   } catch (err) {
     dbErrorMessage = err instanceof Error ? err.message : String(err);
     console.error('Erreur chargement dashboard admin:', dbErrorMessage);
@@ -177,23 +144,19 @@ await prisma.$executeRawUnsafe(`
               Projets & Carrousel
             </a>
             <a
-  href="#blog"
-  className="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:bg-card hover:text-foreground"
->
-  <BookOpen className="h-4 w-4 text-primary/80" />
-  Articles de Blog
-</a>
-
-            <a
               href="#skills-certs"
               className="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:bg-card hover:text-foreground"
             >
               <Award className="h-4 w-4 text-primary/80" />
               Compétences & Certifs
             </a>
-
-            <BlogCrudSection posts={blogPosts} />
-
+            <a
+              href="#blog"
+              className="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:bg-card hover:text-foreground"
+            >
+              <BookOpen className="h-4 w-4 text-primary/80" />
+              Articles de Blog
+            </a>
             <a
               href="#messages"
               className="flex items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:bg-card hover:text-foreground"
@@ -281,7 +244,7 @@ await prisma.$executeRawUnsafe(`
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl space-y-12 px-4 py-8 sm:px-6 lg:px-8">
+                <main className="mx-auto w-full max-w-7xl space-y-12 px-4 py-8 sm:px-6 lg:px-8">
           {dbErrorMessage && (
             <div className="rounded-xl border border-destructive/50 bg-destructive/10 p-4 font-mono text-xs text-destructive">
               Diagnostic base de données : {dbErrorMessage}
@@ -300,7 +263,7 @@ await prisma.$executeRawUnsafe(`
 
             <div className="group rounded-2xl border border-border bg-card/80 p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-xl hover:shadow-primary/10">
               <div className="flex items-center justify-between">
-                                <span className="text-xs font-medium text-muted-foreground">Outils & Compétences</span>
+                <span className="text-xs font-medium text-muted-foreground">Outils & Compétences</span>
                 <Layers className="h-4 w-4 text-primary" />
               </div>
               <p className="mt-3 font-mono text-3xl font-bold">{totalSkills}</p>
@@ -308,10 +271,10 @@ await prisma.$executeRawUnsafe(`
 
             <div className="group rounded-2xl border border-border bg-card/80 p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-xl hover:shadow-primary/10">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-muted-foreground">Certifications</span>
-                <Award className="h-4 w-4 text-primary" />
+                <span className="text-xs font-medium text-muted-foreground">Articles de Blog</span>
+                <BookOpen className="h-4 w-4 text-primary" />
               </div>
-              <p className="mt-3 font-mono text-3xl font-bold">{certifications.length}</p>
+              <p className="mt-3 font-mono text-3xl font-bold">{blogPosts.length}</p>
             </div>
 
             <div className="group rounded-2xl border border-border bg-card/80 p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-xl hover:shadow-primary/10">
@@ -405,7 +368,7 @@ await prisma.$executeRawUnsafe(`
 
                 <input
                   name="imageUrl"
-                  placeholder="URL de l'image (ex: https://... ou /projects/apercu.png)"
+                  placeholder="URL de l'image (ex: /portofolio.png)"
                   className="w-full rounded-lg border border-input bg-background px-3.5 py-2 text-sm focus:border-primary focus:outline-none"
                 />
 
@@ -427,17 +390,16 @@ await prisma.$executeRawUnsafe(`
               </div>
 
               <div className="space-y-3.5">
-               {projects.map((proj) => (
+                {projects.map((proj) => (
                   <EditableProjectCard key={proj.id} proj={proj} />
                 ))}
               </div>
             </div>
           </section>
 
-          {/* 3. GESTION DYNAMIQUE DES COMPÉTENCES & CERTIFICATIONS */}
+          {/* 3. COMPÉTENCES & CERTIFICATIONS */}
           <section id="skills-certs" className="grid gap-8 lg:grid-cols-2">
             {/* Compétences & Outils */}
-                          {/* Compétences & Outils */}
             <div className="rounded-2xl border border-border bg-card/80 p-6 shadow-sm space-y-5 transition-all duration-300 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5">
               <div className="flex items-center gap-3">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-primary">
@@ -472,7 +434,7 @@ await prisma.$executeRawUnsafe(`
                 <Button type="submit" size="sm" className="sm:col-span-2">
                   Ajouter
                 </Button>
-              </form>
+                                </form>
 
               <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
                 {skillCategories.map((cat) => (
@@ -572,7 +534,10 @@ await prisma.$executeRawUnsafe(`
             </div>
           </section>
 
-          {/* 4. MESSAGERIE & JOURNAL D'AUDIT */}
+          {/* 4. GESTION CRUD DES ARTICLES DE BLOG */}
+          <BlogCrudSection posts={blogPosts} />
+
+          {/* 5. MESSAGERIE & JOURNAL D'AUDIT */}
           <section className="grid gap-8 lg:grid-cols-2">
             {/* Boîte de réception */}
             <div
@@ -622,7 +587,8 @@ await prisma.$executeRawUnsafe(`
                 </div>
               )}
             </div>
-                        {/* Journal d'audit */}
+
+            {/* Journal d'audit */}
             <div
               id="audit"
               className="h-fit rounded-2xl border border-border bg-card/80 p-6 shadow-sm space-y-4 transition-all duration-300 hover:border-primary/40 hover:shadow-md"
