@@ -14,7 +14,10 @@ neonConfig.fetchFunction = async (url: RequestInfo | URL, init?: RequestInit) =>
   return fetch(url, init);
 };
 
-const connectionString = process.env.DATABASE_URL!;
+// Nettoie les guillemets éventuels ajoutés lors de l'import .env sur Vercel
+const rawUrl = process.env.DATABASE_URL || '';
+const connectionString = rawUrl.replace(/^["']|["']$/g, '').trim();
+
 const adapter = new PrismaNeonHTTP(connectionString, {});
 
 const globalForPrisma = globalThis as unknown as {
