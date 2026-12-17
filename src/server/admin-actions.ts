@@ -26,7 +26,7 @@ async function logAudit(action: string, entity: string, entityId: string, detail
       entity,
       entityId,
       details,
-      adminUserId: userId === 'fallback-admin' ? undefined : userId,
+      ...(userId !== 'fallback-admin' ? { adminUserId: userId } : {}),
     },
   });
 }
