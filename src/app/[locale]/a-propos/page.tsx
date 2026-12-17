@@ -28,7 +28,7 @@ export default async function AboutPage() {
             <div className="absolute -inset-1 rounded-2xl bg-gradient-to-tr from-primary/60 via-emerald-400/20 to-primary/40 blur-sm" />
             <div className="relative h-56 w-56 overflow-hidden rounded-2xl border-2 border-primary/40 bg-zinc-900">
               <img
-                src="/profile.jpg"
+                src="/profil.jpg"
                 alt="Alioune Sall"
                 className="h-full w-full object-cover object-top"
               />
@@ -49,7 +49,7 @@ export default async function AboutPage() {
             </div>
             <div className="flex items-center gap-2">
               <MapPin className="h-4 w-4 shrink-0 text-primary" />
-              <span>Bambey / Dakar, Sénégal</span>
+              <span>Bambey / Bambey, Sénégal</span>
             </div>
             <div className="flex items-center gap-2">
               <Code2 className="h-4 w-4 shrink-0 text-primary" />
