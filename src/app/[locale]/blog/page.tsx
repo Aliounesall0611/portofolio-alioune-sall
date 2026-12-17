@@ -1,76 +1,95 @@
 import { getLocale } from 'next-intl/server';
-import { BookOpen, Clock } from 'lucide-react';
+import { Link } from '@/i18n/navigation';
+import { prisma } from '@/lib/prisma';
+import { BookOpen, ArrowUpRight, Calendar } from 'lucide-react';
+
+export const dynamic = 'force-dynamic';
 
 export default async function BlogPage() {
   const locale = (await getLocale()) as 'fr' | 'en';
+  let posts: Awaited<ReturnType<typeof prisma.blogPost.findMany>> = [];
 
-  const previewArticles = [
-    {
-      slug: 'architecture-nextjs-app-router',
-      date: '2026-12',
-      readTime: '6 min',
-      fr: {
-        title: 'Conception d’une architecture Full-Stack avec Next.js App Router et Prisma',
-        excerpt: 'Retour d’expérience sur la séparation Server/Client Components, le typage de bout en bout et l’optimisation des performances.',
-      },
-      en: {
-        title: 'Designing a Full-Stack Architecture with Next.js App Router and Prisma',
-        excerpt: 'Insights on Server/Client Component boundaries, end-to-end type safety, and performance optimization.',
-      },
-    },
-    {
-      slug: 'administration-oracle-tablespaces',
-      date: '2026-11',
-      readTime: '4 min',
-      fr: {
-        title: 'Administration Oracle Database : gestion des tablespaces et privilèges utilisateurs',
-        excerpt: 'Bonnes pratiques pour structurer le stockage logique, éviter les erreurs ORA-00959 et sécuriser les accès.',
-      },
-      en: {
-        title: 'Oracle Database Administration: Managing Tablespaces and User Privileges',
-        excerpt: 'Best practices for structuring logical storage, preventing ORA-00959 errors, and securing access.',
-      },
-    },
-  ];
+  try {
+    posts = await prisma.blogPost.findMany({
+      where: { published: true },
+      orderBy: { createdAt: 'desc' },
+    });
+  } catch (e) {
+    console.warn('Lecture blog:', e);
+  }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
       <div className="mb-12 space-y-3">
         <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-mono text-primary">
           <BookOpen className="h-3.5 w-3.5" />
-          {locale === 'fr' ? 'Notes Techniques & Veille' : 'Technical Notes & Insights'}
+          {locale === 'fr' ? 'Notes techniques & Veille' : 'Technical Notes & Articles'}
         </div>
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          {locale === 'fr' ? 'Blog Technique' : 'Technical Blog'}
+          {locale === 'fr' ? 'Blog & Publications' : 'Blog & Publications'}
         </h1>
         <p className="text-muted-foreground">
           {locale === 'fr'
-            ? 'Articles sur l’ingénierie logicielle, les bases de données et l’administration système.'
-            : 'Articles on software engineering, databases, and system administration.'}
+            ? 'Retours d’expérience sur l’ingénierie logicielle, les systèmes d’information et le cloud.'
+            : 'Insights on software engineering, information systems, and cloud architecture.'}
         </p>
       </div>
 
-      <div className="space-y-6">
-        {previewArticles.map((article) => (
-          <article
-            key={article.slug}
-            className="rounded-xl border border-border bg-card/70 p-6 transition-colors hover:border-primary/50"
-          >
-            <div className="mb-2 flex items-center gap-3 font-mono text-xs text-muted-foreground">
-              <span>{article.date}</span>
-              <span>•</span>
-              <span className="flex items-center gap-1 text-primary">
-                <Clock className="h-3.5 w-3.5" />
-                {article.readTime}
-              </span>
-            </div>
-            <h2 className="text-xl font-bold text-foreground">{article[locale].title}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              {article[locale].excerpt}
-            </p>
-          </article>
-        ))}
-      </div>
+      {posts.length === 0 ? (
+        <div className="rounded-2xl border border-border bg-card/60 p-10 text-center text-sm text-muted-foreground">
+          {locale === 'fr'
+            ? 'Les premiers articles techniques sont en cours de rédaction.'
+            : 'First technical articles are currently being drafted.'}
+        </div>
+      ) : (
+        <div className="grid gap-6 md:grid-cols-2">
+          {posts.map((post) => {
+            const title = locale === 'en' && post.titleEn ? post.titleEn : post.titleFr;
+            const excerpt = locale === 'en' && post.excerptEn ? post.excerptEn : post.excerptFr;
+            return (
+              <Link
+                key={post.id}
+                href={`/blog/${post.slug}`}
+                className="group flex flex-col justify-between rounded-2xl border border-border bg-card/80 p-6 shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-xl hover:shadow-primary/10"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 font-mono text-xs text-primary">
+                    <Calendar className="h-3.5 w-3.5" />
+                    <span>
+                      {new Date(post.createdAt).toLocaleDateString(
+                        locale === 'fr' ? 'fr-FR' : 'en-US'
+                      )}
+                    </span>
+                  </div>
+                  <h2 className="text-xl font-bold text-foreground transition-colors group-hover:text-primary">
+                    {title}
+                  </h2>
+                  <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                    {excerpt}
+                  </p>
+                </div>
+
+                <div className="mt-6 flex items-center justify-between border-t border-border pt-4">
+                  <div className="flex flex-wrap gap-1.5">
+                    {post.tags.slice(0, 3).map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded border border-border bg-background px-2 py-0.5 font-mono text-[10px] text-muted-foreground"
+                      >
+                        #{tag}
+                      </span>
+                    ))}
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-primary">
+                    {locale === 'fr' ? 'Lire' : 'Read'}
+                    <ArrowUpRight className="h-4 w-4" />
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

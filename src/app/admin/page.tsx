@@ -9,14 +9,14 @@ import {
   deleteSkillAction,
   createCertificationAction,
   deleteCertificationAction,
+  createBlogPostAction,
 } from '@/server/admin-actions';
 import { NotificationBell } from '@/components/admin/notification-bell';
-import { DeleteProjectButton } from '@/components/admin/delete-project-button';
 import {
   EditableProjectCard,
   EditableCertificationCard,
 } from '@/components/admin/editable-items';
-
+import { EditableBlogCard } from '@/components/admin/editable-blog-card';
 import {
   LogOut,
   FolderGit2,
@@ -24,22 +24,23 @@ import {
   Layers,
   History,
   Plus,
-  ExternalLink,
-  CheckCircle2,
-  AlertCircle,
   LayoutDashboard,
   Database,
   Sparkles,
   FileText,
   Award,
   X,
-  Trash2,
+  BookOpen,
+  ExternalLink,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export const dynamic = 'force-dynamic';
 
+
 export default async function AdminDashboardPage() {
+  let blogPosts: Awaited<ReturnType<typeof prisma.blogPost.findMany>> = [];
+
   const session = await getAdminSession();
   if (!session) {
     redirect('/admin/login');
@@ -57,6 +58,22 @@ export default async function AdminDashboardPage() {
   let dbErrorMessage: string | null = null;
 
   try {
+     ` CREATE TABLE IF NOT EXISTS "BlogPost" (
+        "id" TEXT NOT NULL,
+        "slug" TEXT NOT NULL,
+        "published" BOOLEAN NOT NULL DEFAULT true,
+        "tags" TEXT[],
+        "titleFr" TEXT NOT NULL,
+        "excerptFr" TEXT NOT NULL,
+        "contentFr" TEXT NOT NULL,
+        "titleEn" TEXT,
+        "excerptEn" TEXT,
+        "contentEn" TEXT,
+        "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT "BlogPost_pkey" PRIMARY KEY ("id")
+      );`
+
     await prisma.$executeRawUnsafe(`
       CREATE TABLE IF NOT EXISTS "Certification" (
         "id" TEXT NOT NULL,
@@ -122,6 +139,13 @@ export default async function AdminDashboardPage() {
             >
               <FolderGit2 className="h-4 w-4 text-primary/80" />
               Projets & Carrousel
+            </a>
+            <a
+              href="#blog"
+              className="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:bg-card hover:text-foreground"
+            >
+              <BookOpen className="h-4 w-4 text-primary/80" />
+              Articles de Blog
             </a>
             <a
               href="#skills-certs"
