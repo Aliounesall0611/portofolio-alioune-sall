@@ -26,10 +26,11 @@ async function logAudit(action: string, entity: string, entityId: string, detail
       entity,
       entityId,
       details,
-      adminUserId: userId === 'fallback-admin' ? null : userId,
+      adminUserId: userId === 'fallback-admin' ? undefined : userId,
     },
   });
 }
+
 
 function toSlug(text: string) {
   const base = text
