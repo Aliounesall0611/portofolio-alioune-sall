@@ -92,6 +92,10 @@ export default async function AdminDashboardPage() {
       CREATE UNIQUE INDEX IF NOT EXISTS "BlogPost_slug_key" ON "BlogPost"("slug");
     `);
 
+    await prisma.$executeRawUnsafe(`
+      ALTER TABLE "Project" ADD COLUMN IF NOT EXISTS "demoUrl" TEXT;
+    `);
+
     [projects, skillCategories, certifications, messages, auditLogs, blogPosts] = await Promise.all([
       prisma.project.findMany({ orderBy: { createdAt: 'desc' } }),
       prisma.skillCategory.findMany({
@@ -107,6 +111,7 @@ export default async function AdminDashboardPage() {
     dbErrorMessage = err instanceof Error ? err.message : String(err);
     console.error('Erreur chargement dashboard admin:', dbErrorMessage);
   }
+
 
   const totalSkills = skillCategories.reduce((acc, cat) => acc + cat.skills.length, 0);
   const unreadCount = messages.filter((m) => !m.read).length;
@@ -359,6 +364,13 @@ export default async function AdminDashboardPage() {
                     className="w-full rounded-lg border border-input bg-background px-3.5 py-2 text-sm focus:border-primary focus:outline-none"
                   />
                 </div>
+
+                <input
+                  name="demoUrl"
+                  type="url"
+                  placeholder="Lien Démo en direct (optionnel, ex: https://...)"
+                  className="w-full rounded-lg border border-input bg-background px-3.5 py-2 text-sm focus:border-primary focus:outline-none"
+                />
 
                 <input
                   name="stack"
