@@ -1,10 +1,11 @@
 'use client';
 
-import { Link } from '@/i18n/navigation';
-import { FileText, Mail, Menu, X } from 'lucide-react';
+import { Link, useRouter, usePathname } from '@/i18n/navigation';
+import { FileText, Mail, Menu, X, Globe, Sun, Moon, Mail as MailIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { usePathname } from '@/i18n/navigation';
 import { useState, useEffect } from 'react';
+import { useTheme } from '@/components/providers/theme-provider';
+import { routing } from '@/i18n/routing';
 
 // Icône GitHub personnalisée
 function GithubIcon({ className }: { className?: string }) {
@@ -26,8 +27,131 @@ function GithubIcon({ className }: { className?: string }) {
   );
 }
 
+function LinkedinIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+      <rect x="2" y="9" width="4" height="12" />
+      <circle cx="4" cy="4" r="2" />
+    </svg>
+  );
+}
+
+function TwitterIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z" />
+    </svg>
+  );
+}
+
 interface StickyHeaderProps {
   locale: 'fr' | 'en';
+}
+
+function LanguageSwitcher({ locale }: { locale: 'fr' | 'en' }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const locales = routing.locales;
+
+  const handleLocaleChange = (newLocale: 'fr' | 'en') => {
+    const currentPath = pathname.replace(`/${locale}`, '');
+    router.push(`/${newLocale}${currentPath}`);
+  };
+
+  return (
+    <div className="hidden sm:flex items-center gap-1 border border-border rounded-lg bg-background/50 p-1">
+      {locales.map((loc) => (
+        <button
+          key={loc}
+          onClick={() => handleLocaleChange(loc as 'fr' | 'en')}
+          className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-all ${
+            locale === loc
+              ? 'bg-primary text-primary-foreground shadow-sm'
+              : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+          }`}
+          aria-current={locale === loc ? 'page' : undefined}
+        >
+          {loc.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ThemeToggle() {
+  const { theme, resolvedTheme, setTheme, mounted } = useTheme();
+
+  if (!mounted) return null;
+
+  const icons = {
+    light: <Sun className="h-4 w-4" />,
+    dark: <Moon className="h-4 w-4" />,
+    system: <Globe className="h-4 w-4" />,
+  };
+
+  const labels = {
+    light: 'Clair',
+    dark: 'Sombre',
+    system: 'Système',
+  };
+
+  return (
+    <div className="hidden sm:flex items-center gap-1 border border-border rounded-lg bg-background/50 p-1">
+      {(['light', 'dark', 'system'] as const).map((t) => (
+        <button
+          key={t}
+          onClick={() => setTheme(t)}
+          className={`p-1.5 rounded-md transition-all ${
+            theme === t
+              ? 'bg-primary text-primary-foreground shadow-sm'
+              : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+          }`}
+          aria-label={labels[t]}
+          aria-pressed={theme === t}
+          title={labels[t]}
+        >
+          {icons[t]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function SocialLink({ href, icon: Icon, label }: { href: string; icon: React.ComponentType<{ className?: string }>; label: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={label}
+      className="text-muted-foreground transition-colors hover:text-primary"
+    >
+      <Icon className="h-5 w-5" />
+    </a>
+  );
 }
 
 export function StickyHeader({ locale }: StickyHeaderProps) {
@@ -91,17 +215,11 @@ export function StickyHeader({ locale }: StickyHeaderProps) {
 
         {/* Actions droite */}
         <div className="flex items-center gap-3">
-          {/* GitHub */}
-          <a
-            href="https://github.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub"
-            className="hidden sm:flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
-          >
-            <GithubIcon className="h-4 w-4" />
-            <span>GitHub</span>
-          </a>
+          {/* Language Switcher */}
+          <LanguageSwitcher locale={locale} />
+
+          {/* Theme Toggle */}
+          <ThemeToggle />
 
           {/* CV */}
           <Button asChild size="sm" className="gap-1.5 font-medium hidden sm:inline-flex">
@@ -137,7 +255,7 @@ export function StickyHeader({ locale }: StickyHeaderProps) {
 
       {/* Menu Mobile déroulant */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-border bg-background px-4 py-4">
+        <div className="md:hidden border-t border-border bg-background px-4 py-4 space-y-4">
           <nav className="flex flex-col space-y-3">
             {navLinks.map((item) => (
               <Link
@@ -149,32 +267,33 @@ export function StickyHeader({ locale }: StickyHeaderProps) {
                 {item.label}
               </Link>
             ))}
-            <div className="flex items-center justify-between pt-3 border-t border-border">
-              <a
-                href="https://github.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-primary"
-              >
-                <GithubIcon className="h-4 w-4" />
-                GitHub
-              </a>
-              <div className="flex items-center gap-2">
-                <Button asChild size="sm" variant="outline" className="gap-1.5">
-                  <Link href="/cv">
-                    <FileText className="h-3.5 w-3.5" />
-                    CV
-                  </Link>
-                </Button>
-                <Button asChild size="sm" className="gap-1.5">
-                  <Link href="/contact">
-                    <Mail className="h-3.5 w-3.5" />
-                    {locale === 'fr' ? 'Contact' : 'Contact'}
-                  </Link>
-                </Button>
-              </div>
-            </div>
           </nav>
+          <div className="flex items-center gap-4 pt-3 border-t border-border">
+            <LanguageSwitcher locale={locale} />
+            <ThemeToggle />
+          </div>
+          <div className="flex items-center justify-between pt-3 border-t border-border">
+            <div className="flex items-center gap-4">
+              <SocialLink href="https://github.com" icon={GithubIcon} label="GitHub" />
+              <SocialLink href="https://linkedin.com" icon={LinkedinIcon} label="LinkedIn" />
+              <SocialLink href="https://twitter.com" icon={TwitterIcon} label="Twitter" />
+              <SocialLink href="mailto:contact@aliounesall.dev" icon={MailIcon} label="Email" />
+            </div>
+            <div className="flex items-center gap-2">
+              <Button asChild size="sm" variant="outline" className="gap-1.5">
+                <Link href="/cv">
+                  <FileText className="h-3.5 w-3.5" />
+                  CV
+                </Link>
+              </Button>
+              <Button asChild size="sm" className="gap-1.5">
+                <Link href="/contact">
+                  <Mail className="h-3.5 w-3.5" />
+                  {locale === 'fr' ? 'Contact' : 'Contact'}
+                </Link>
+              </Button>
+            </div>
+          </div>
         </div>
       )}
     </header>
