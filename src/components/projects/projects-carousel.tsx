@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Link } from '@/i18n/navigation';
+import Image from 'next/image';
 import {
   ArrowUpRight,
   ChevronLeft,
@@ -81,10 +82,13 @@ export function ProjectsCarousel({
       >
         {/* Visuel d'arrière-plan */}
         {project.imageUrl ? (
-          <img
+          <Image
             src={project.imageUrl}
             alt={title}
+            fill
+            priority={currentIndex === 0}
             className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            sizes="100vw"
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-primary/20 via-zinc-900 to-background p-6 text-center">

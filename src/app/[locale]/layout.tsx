@@ -7,11 +7,12 @@ import { ThemeProvider } from '@/components/providers/theme-provider';
 import { Navbar } from '@/components/layout/navbar';
 import { Footer } from '@/components/layout/footer';
 import { Providers } from '@/app/providers';
+import { geistSans, geistMono } from '@/lib/fonts';
 import '../globals.css';
 
 export const metadata: Metadata = {
-  title: 'Alioune Sall | Ingénierie Logicielle & Systèmes d’Information',
-  description: 'Portfolio professionnel et académique — Master 1 Systèmes d’Information (UADB)',
+  title: 'Alioune Sall | Ingénierie Logicielle & Systèmes d\'Information',
+  description: 'Portfolio professionnel et académique — Master 1 Systèmes d\'Information (UADB)',
 };
 
 export default async function LocaleLayout({
@@ -30,7 +31,7 @@ export default async function LocaleLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable}`}>
       <body className="font-sans antialiased bg-background text-foreground">
         <Providers>
           <ThemeProvider

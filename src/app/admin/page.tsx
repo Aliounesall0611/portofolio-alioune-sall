@@ -11,10 +11,13 @@ import {
   EditableProjectCard,
   EditableCertificationCard,
 } from '@/components/admin/editable-items';
-import { BlogCrudSection } from '@/components/admin/blog-crud-section';
-import { CreateProjectForm } from '@/components/admin/create-project-form';
-import { CreateSkillForm } from '@/components/admin/create-skill-form';
-import { CreateCertificationForm } from '@/components/admin/create-certification-form';
+import { getAdminDashboardData } from '@/lib/data-access';
+import {
+  CreateProjectForm,
+  CreateSkillForm,
+  CreateCertificationForm,
+  BlogCrudSection,
+} from '@/components/admin/dynamic-forms';
 import {
   LogOut,
   FolderGit2,
@@ -39,18 +42,7 @@ export default async function AdminDashboardPage() {
     redirect('/admin/login');
   }
 
-  let projects: Awaited<ReturnType<typeof prisma.project.findMany>> = [];
-  let skillCategories: Array<{
-    id: string;
-    titleFr: string;
-    skills: Array<{ id: string; name: string }>;
-  }> = [];
-  let certifications: Awaited<ReturnType<typeof prisma.certification.findMany>> = [];
-  let messages: Awaited<ReturnType<typeof prisma.contactMessage.findMany>> = [];
-  let auditLogs: Awaited<ReturnType<typeof prisma.auditLog.findMany>> = [];
-  let blogPosts: Awaited<ReturnType<typeof prisma.blogPost.findMany>> = [];
-  let dbErrorMessage: string | null = null;
-
+  // Ensure tables exist (run once via migration in production)
   try {
     await prisma.$executeRawUnsafe(`
       CREATE TABLE IF NOT EXISTS "Certification" (
@@ -93,18 +85,31 @@ export default async function AdminDashboardPage() {
     await prisma.$executeRawUnsafe(`
       ALTER TABLE "Project" ADD COLUMN IF NOT EXISTS "demoUrl" TEXT;
     `);
+  } catch {
+    // Tables already exist, ignore
+  }
 
-    [projects, skillCategories, certifications, messages, auditLogs, blogPosts] = await Promise.all([
-      prisma.project.findMany({ orderBy: { createdAt: 'desc' } }),
-      prisma.skillCategory.findMany({
-        orderBy: { order: 'asc' },
-        include: { skills: { orderBy: { order: 'asc' } } },
-      }),
-      prisma.certification.findMany({ orderBy: { createdAt: 'desc' } }),
-      prisma.contactMessage.findMany({ orderBy: { createdAt: 'desc' }, take: 12 }),
-      prisma.auditLog.findMany({ orderBy: { createdAt: 'desc' }, take: 8 }),
-      prisma.blogPost.findMany({ orderBy: { createdAt: 'desc' } }),
-    ]);
+  // Use cached data access for admin dashboard
+  let projects: Awaited<ReturnType<typeof prisma.project.findMany>> = [];
+  let skillCategories: Array<{
+    id: string;
+    titleFr: string;
+    skills: Array<{ id: string; name: string }>;
+  }> = [];
+  let certifications: Awaited<ReturnType<typeof prisma.certification.findMany>> = [];
+  let messages: Awaited<ReturnType<typeof prisma.contactMessage.findMany>> = [];
+  let auditLogs: Awaited<ReturnType<typeof prisma.auditLog.findMany>> = [];
+  let blogPosts: Awaited<ReturnType<typeof prisma.blogPost.findMany>> = [];
+  let dbErrorMessage: string | null = null;
+
+  try {
+    const data = await getAdminDashboardData();
+    projects = data.projects;
+    skillCategories = data.skillCategories;
+    certifications = data.certifications;
+    messages = data.messages;
+    auditLogs = data.auditLogs;
+    blogPosts = data.blogPosts;
   } catch (err) {
     dbErrorMessage = err instanceof Error ? err.message : String(err);
     console.error('Erreur chargement dashboard admin:', dbErrorMessage);
@@ -137,7 +142,7 @@ export default async function AdminDashboardPage() {
               className="flex items-center gap-3 rounded-lg bg-primary/10 px-3.5 py-2.5 text-sm font-medium text-primary transition-all"
             >
               <LayoutDashboard className="h-4 w-4" />
-              Vue d’ensemble
+              Vue d'ensemble
             </a>
             <a
               href="#projects"
@@ -179,7 +184,7 @@ export default async function AdminDashboardPage() {
               className="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:bg-card hover:text-foreground"
             >
               <History className="h-4 w-4 text-primary/80" />
-              Journal d’audit
+              Journal d'audit
             </a>
             <Link
               href="/fr/cv"
@@ -247,7 +252,7 @@ export default async function AdminDashboardPage() {
           </div>
         </header>
 
-                <main className="mx-auto w-full max-w-7xl space-y-12 px-4 py-8 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-7xl space-y-12 px-4 py-8 sm:px-6 lg:px-8">
           {dbErrorMessage && (
             <div className="rounded-xl border border-destructive/50 bg-destructive/10 p-4 font-mono text-xs text-destructive">
               Diagnostic base de données : {dbErrorMessage}
@@ -299,7 +304,6 @@ export default async function AdminDashboardPage() {
           {/* 2. GESTION DES PROJETS */}
           <section id="projects" className="grid gap-8 lg:grid-cols-12">
             <CreateProjectForm />
-
             <div className="lg:col-span-7 space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-bold">Catalogue des Projets</h2>
@@ -321,7 +325,6 @@ export default async function AdminDashboardPage() {
             {/* Compétences & Outils */}
             <div className="space-y-5">
               <CreateSkillForm skillCategories={skillCategories} />
-
               <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
                 {skillCategories.map((cat) => (
                   <div
@@ -357,7 +360,6 @@ export default async function AdminDashboardPage() {
             {/* Certifications */}
             <div className="space-y-5">
               <CreateCertificationForm />
-
               <div className="space-y-2.5 max-h-56 overflow-y-auto pr-1">
                 {certifications.length === 0 ? (
                   <p className="py-4 text-center text-xs text-muted-foreground">
@@ -408,13 +410,13 @@ export default async function AdminDashboardPage() {
                       }`}
                     >
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-foreground">{msg.name}</span>
-                        <a
-                          href={`mailto:${msg.email}`}
-                          className="font-mono text-primary hover:underline"
-                        >
-                          {msg.email}
-                        </a>
+                        <span className="flex items-center gap-1.5 font-semibold text-foreground truncate">
+                          <Mail className="h-3 w-3 shrink-0 text-primary" />
+                          {msg.name}
+                        </span>
+                        <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
+                          {new Date(msg.createdAt).toLocaleDateString('fr-FR')}
+                        </span>
                       </div>
                       <p className="mt-1.5 text-xs font-medium text-foreground">{msg.subject}</p>
                       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">

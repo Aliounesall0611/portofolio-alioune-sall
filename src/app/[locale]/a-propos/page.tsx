@@ -1,7 +1,10 @@
 import { getLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
+import Image from 'next/image';
 import { User, MapPin, GraduationCap, Code2, FileText, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+
+export const revalidate = 3600; // ISR - revalidate every hour (static content)
 
 export default async function AboutPage() {
   const locale = (await getLocale()) as 'fr' | 'en';
@@ -27,10 +30,13 @@ export default async function AboutPage() {
             {/* Halo décoratif */}
             <div className="absolute -inset-1 rounded-2xl bg-gradient-to-tr from-primary/60 via-emerald-400/20 to-primary/40 blur-sm" />
             <div className="relative h-56 w-56 overflow-hidden rounded-2xl border-2 border-primary/40 bg-zinc-900">
-              <img
+              <Image
                 src="/profil.jpg"
                 alt="Alioune Sall"
-                className="h-full w-full object-cover object-top"
+                fill
+                priority
+                className="object-cover object-top"
+                sizes="224px"
               />
             </div>
           </div>

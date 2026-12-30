@@ -3,18 +3,17 @@ import { Link } from '@/i18n/navigation';
 import { ArrowRight, FileText, Mail, GraduationCap, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SceneWrapper } from '@/components/3d/scene-wrapper';
-import { ProjectsCarousel, DBProject } from '@/components/projects/projects-carousel';
-import { BlogPostsCarousel, DBBlogPost } from '@/components/blog/blog-posts-carousel';
-import {
-  SkillsCarousel,
-  CertificationsCarousel,
-  DBSkillCategory,
-  DBCertification,
-} from '@/components/skills/skills-certs-carousel';
+import { SkillsCarousel, CertificationsCarousel, DBSkillCategory, DBCertification } from '@/components/skills/skills-certs-carousel';
 import { PROJECTS, SKILL_CATEGORIES, EDUCATION_TIMELINE } from '@/data/portfolio-data';
-import { prisma } from '@/lib/prisma';
-
-export const dynamic = 'force-dynamic';
+import { DBProject } from '@/components/projects/projects-carousel';
+import { DBBlogPost } from '@/components/blog/blog-posts-carousel';
+import { DynamicCarousels } from '@/components/home/dynamic-carousels';
+import {
+  getPublishedProjects,
+  getSkillCategories,
+  getCertifications,
+  getPublishedBlogPosts,
+} from '@/lib/data-access';
 
 export default async function HomePage() {
   const t = await getTranslations('Hero');
@@ -48,62 +47,21 @@ export default async function HomePage() {
   let blogPosts: DBBlogPost[] = [];
 
   try {
-    await prisma.$executeRawUnsafe(`
-      CREATE TABLE IF NOT EXISTS "Certification" (
-        "id" TEXT NOT NULL,
-        "titleFr" TEXT NOT NULL,
-        "titleEn" TEXT,
-        "issuer" TEXT NOT NULL,
-        "year" TEXT NOT NULL,
-        "credentialId" TEXT,
-        "verifyUrl" TEXT,
-        "order" INTEGER NOT NULL DEFAULT 0,
-        "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        CONSTRAINT "Certification_pkey" PRIMARY KEY ("id")
-      );
-    `);
-
-    await prisma.$executeRawUnsafe(`
-      CREATE TABLE IF NOT EXISTS "BlogPost" (
-        "id" TEXT NOT NULL,
-        "slug" TEXT NOT NULL,
-        "published" BOOLEAN NOT NULL DEFAULT true,
-        "tags" TEXT[],
-        "titleFr" TEXT NOT NULL,
-        "excerptFr" TEXT NOT NULL,
-        "contentFr" TEXT NOT NULL,
-        "titleEn" TEXT,
-        "excerptEn" TEXT,
-        "contentEn" TEXT,
-        "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        CONSTRAINT "BlogPost_pkey" PRIMARY KEY ("id")
-      );
-    `);
-
+    // Use cached data access functions
     const [dbProjects, dbSkills, dbCerts, dbBlogPosts] = await Promise.all([
-      prisma.project.findMany({ orderBy: { createdAt: 'desc' } }),
-      prisma.skillCategory.findMany({
-        orderBy: { order: 'asc' },
-        include: { skills: { orderBy: { order: 'asc' } } },
-      }),
-      prisma.certification.findMany({ orderBy: { createdAt: 'desc' } }),
-      prisma.blogPost.findMany({
-        where: { published: true },
-        orderBy: { createdAt: 'desc' },
-        take: 6,
-      }),
+      getPublishedProjects(),
+      getSkillCategories(),
+      getCertifications(),
+      getPublishedBlogPosts(6),
     ]);
 
-    if (dbProjects.length > 0) projects = dbProjects;
-    if (dbSkills.length > 0) skillCategories = dbSkills;
-    certifications = dbCerts;
-    blogPosts = dbBlogPosts;
+    if (dbProjects.length > 0) projects = dbProjects as DBProject[];
+    if (dbSkills.length > 0) skillCategories = dbSkills as DBSkillCategory[];
+    if (dbCerts.length > 0) certifications = dbCerts as DBCertification[];
+    if (dbBlogPosts.length > 0) blogPosts = dbBlogPosts as DBBlogPost[];
   } catch (error) {
     console.warn('Mode hors-ligne / latence Neon : affichage des données locales.', error);
   }
-
 
   return (
     <div className="relative">
@@ -199,50 +157,8 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 4. CARROUSEL PROJETS PHARES */}
-      <section className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="mb-6 flex items-end justify-between">
-          <div>
-            <p className="font-mono text-xs text-primary uppercase tracking-wider">
-              03 // Architecture
-            </p>
-            <h2 className="mt-1 text-3xl font-bold tracking-tight">
-              {locale === 'fr' ? 'Projets Sélectionnés' : 'Featured Projects'}
-            </h2>
-          </div>
-          <Button asChild variant="link" className="text-primary">
-            <Link href="/projets">
-              {locale === 'fr' ? 'Tous les projets' : 'All projects'} →
-            </Link>
-          </Button>
-        </div>
-
-        <ProjectsCarousel projects={projects} locale={locale} />
-      </section>
-
-      {/* 5. CARROUSEL PUBLICATIONS / BLOG */}
-      {blogPosts.length > 0 && (
-        <section className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-          <div className="mb-6 flex items-end justify-between">
-            <div>
-              <p className="font-mono text-xs text-primary uppercase tracking-wider">
-                04 // Publications
-              </p>
-              <h2 className="mt-1 text-3xl font-bold tracking-tight">
-                {locale === 'fr' ? 'Derniers Articles' : 'Latest Articles'}
-              </h2>
-            </div>
-            <Button asChild variant="link" className="text-primary">
-              <Link href="/blog">
-                <BookOpen className="h-4 w-4 mr-1" />
-                {locale === 'fr' ? 'Tout lire' : 'View all'} →
-              </Link>
-            </Button>
-          </div>
-
-          <BlogPostsCarousel posts={blogPosts} locale={locale} />
-        </section>
-      )}
+      {/* 4. & 5. CARROUSELS PROJETS & BLOG (Client Component for dynamic imports) */}
+      <DynamicCarousels projects={projects} blogPosts={blogPosts} locale={locale} />
 
       {/* 6. PARCOURS & CONTACT FINAL */}
       <section className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
@@ -276,7 +192,7 @@ export default async function HomePage() {
               </h2>
               <p className="text-sm leading-relaxed text-muted-foreground">
                 {locale === 'fr'
-                  ? 'Disponible pour un stage d’ingénierie logicielle, un projet Systèmes d’Information ou un échange autour de mes travaux.'
+                  ? 'Disponible pour un stage d\'ingénierie logicielle, un projet Systèmes d\'Information ou un échange autour de mes travaux.'
                   : 'Available for a software engineering internship, an Information Systems project, or a discussion about my work.'}
               </p>
             </div>

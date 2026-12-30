@@ -1,6 +1,7 @@
 import { getLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Link } from '@/i18n/navigation';
+import Image from 'next/image';
 import { prisma } from '@/lib/prisma';
 import { ArrowLeft, CheckCircle2, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -89,11 +90,14 @@ export default async function ProjectDetailPage({
 
       {/* Bannière visuelle du projet si renseignée */}
       {project.imageUrl && (
-        <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-card shadow-lg">
-          <img
+        <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-card shadow-lg relative h-[440px] w-full">
+          <Image
             src={project.imageUrl}
             alt={title}
-            className="max-h-[440px] w-full object-cover"
+            fill
+            priority
+            className="object-cover"
+            sizes="(max-width: 768px) 100vw, 50vw"
           />
         </div>
       )}

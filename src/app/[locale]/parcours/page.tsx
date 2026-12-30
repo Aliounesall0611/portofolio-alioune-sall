@@ -2,6 +2,8 @@ import { getLocale } from 'next-intl/server';
 import { EDUCATION_TIMELINE } from '@/data/portfolio-data';
 import { GraduationCap } from 'lucide-react';
 
+export const revalidate = 3600; // ISR - revalidate every hour (static data)
+
 export default async function EducationPage() {
   const locale = (await getLocale()) as 'fr' | 'en';
 

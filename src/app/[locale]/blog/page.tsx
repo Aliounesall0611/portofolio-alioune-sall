@@ -3,7 +3,7 @@ import { Link } from '@/i18n/navigation';
 import { prisma } from '@/lib/prisma';
 import { BookOpen, ArrowUpRight, Calendar } from 'lucide-react';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60; // ISR - revalidate every 60 seconds
 
 export default async function BlogPage() {
   const locale = (await getLocale()) as 'fr' | 'en';

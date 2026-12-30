@@ -2,6 +2,8 @@ import { getLocale } from 'next-intl/server';
 import { SKILL_CATEGORIES } from '@/data/portfolio-data';
 import { Layers } from 'lucide-react';
 
+export const revalidate = 3600; // ISR - revalidate every hour (static data)
+
 export default async function SkillsPage() {
   const locale = (await getLocale()) as 'fr' | 'en';
 

@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { ProjectsCarousel } from '@/components/projects/projects-carousel';
 import { FolderGit2 } from 'lucide-react';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60; // ISR - revalidate every 60 seconds
 
 export default async function ProjectsPage() {
   const locale = (await getLocale()) as 'fr' | 'en';
