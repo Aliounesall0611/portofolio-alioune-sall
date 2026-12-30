@@ -77,8 +77,8 @@ function LanguageSwitcher({ locale }: { locale: 'fr' | 'en' }) {
   const locales = routing.locales;
 
   const handleLocaleChange = (newLocale: 'fr' | 'en') => {
-    const currentPath = pathname.replace(`/${locale}`, '');
-    router.push(`/${newLocale}${currentPath}`);
+    // next-intl's useRouter handles locale prefix automatically
+    router.push(pathname, { locale: newLocale });
   };
 
   return (

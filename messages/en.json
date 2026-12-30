@@ -29,5 +29,92 @@
     "rights": "All rights reserved.",
     "location": "Bambey / Dakar, Senegal",
     "builtWith": "Built with Next.js, TypeScript & Three.js"
+  },
+  "Home": {
+    "kpis": {
+      "appsInProduction": "Apps in production",
+      "usersServed": "Users served",
+      "uptime": "Uptime",
+      "openSourceProjects": "Open-source projects"
+    },
+    "socialProof": {
+      "githubStars": "GitHub stars",
+      "contributors": "Contributors",
+      "prodDeployments": "Prod deployments"
+    },
+    "projectsSection": {
+      "featuredProjects": "Featured Projects",
+      "allProjects": "All projects",
+      "viewCaseStudy": "View case study",
+      "liveDemo": "Live demo"
+    },
+    "skillsSection": {
+      "coreCompetencies": "Core Competencies",
+      "viewAll": "View all"
+    },
+    "certificationsSection": {
+      "certificationsCredentials": "Certifications & Credentials"
+    },
+    "educationSection": {
+      "academicPath": "Academic Path",
+      "inProgress": "In Progress",
+      "completed": "Completed"
+    },
+    "contactSection": {
+      "readyToCollaborate": "Ready to collaborate on your next project?",
+      "availableFor": "Available for a software engineering internship, an Information Systems project or a discussion about my work."
+    }
+  },
+  "About": {
+    "profileVision": "Profile & Vision",
+    "aboutMe": "About Me",
+    "designingReliableSystems": "Designing reliable and scalable software systems",
+    "bio1": "Holding a Bachelor's degree in Application Development and Administration and currently pursuing a Master 1 in Information Systems at Université Alioune Diop de Bambey (UADB), I specialize in modern software architecture and data governance.",
+    "bio2": "My approach covers the full system lifecycle: from conceptual modeling (Merise, UML) and relational database optimization (PostgreSQL, MySQL, Oracle) to reactive interfaces (Next.js, React, TypeScript) and Linux deployment.",
+    "cleanArchitecture": "Clean & maintainable architecture",
+    "cleanArchitectureDesc": "Strict typing, separation of concerns, secure APIs, and continuous testing.",
+    "modelingDecisionSupport": "Modeling & Decision Support",
+    "modelingDecisionSupportDesc": "Business workflow structuring, referential integrity, and data valorization."
+  },
+  "Projects": {
+    "projectsCaseStudies": "Projects & Case Studies",
+    "myProjects": "My Projects",
+    "description": "Selection of applications designed from data modeling through deployment.",
+    "backToProjects": "Back to projects",
+    "sourceCodeOnGitHub": "Source code on GitHub",
+    "problemStatement": "1. Problem Statement",
+    "systemObjectives": "2. System Objectives",
+    "architectureImplementation": "3. Architecture & Implementation",
+    "completed": "Completed",
+    "inProgress": "In Progress"
+  },
+  "Education": {
+    "academicBackground": "Academic Background",
+    "description": "University curriculum in software engineering, application development, and information systems."
+  },
+  "Contact": {
+    "getInTouch": "Get in Touch",
+    "description": "For an internship opportunity, collaborative project, or academic discussion.",
+    "location": "Location",
+    "messageSent": "Message sent!",
+    "messageSentDesc": "Thank you for reaching out. Your message has been saved and I will reply shortly.",
+    "sendAnotherMessage": "Send another message",
+    "fullName": "Full name",
+    "subject": "Subject",
+    "sending": "Sending...",
+    "sendMessage": "Send message"
+  },
+  "Skills": {
+    "technicalStackEngineering": "Technical Stack & Engineering",
+    "technicalSkills": "Technical Skills",
+    "description": "Technologies, languages, and environments mastered across my academic and professional projects."
+  },
+  "Blog": {
+    "technicalNotesArticles": "Technical Notes & Articles",
+    "blogPublications": "Blog & Publications",
+    "description": "Insights on software engineering, information systems, and cloud architecture.",
+    "noArticles": "First technical articles are currently being drafted.",
+    "read": "Read",
+    "backToBlog": "Back to blog"
   }
 }

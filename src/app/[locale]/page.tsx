@@ -16,6 +16,7 @@ import type { Project, BlogPost, SkillCategory, Certification } from '@/lib/type
 
 export default async function HomePage() {
   const t = await getTranslations('Hero');
+  const ht = await getTranslations('Home');
   const locale = (await getLocale()) as 'fr' | 'en';
 
   // Données de repli locales en cas de coupure réseau vers Neon
@@ -64,17 +65,17 @@ export default async function HomePage() {
 
   // KPIs pour la section hero
   const kpis = [
-    { icon: Server, value: '3', label: locale === 'fr' ? 'Apps en production' : 'Apps in production' },
-    { icon: Users, value: '15k+', label: locale === 'fr' ? 'Utilisateurs servis' : 'Users served' },
-    { icon: CheckCircle2, value: '99.9%', label: locale === 'fr' ? 'Disponibilité' : 'Uptime' },
-    { icon: BookOpen, value: '3', label: locale === 'fr' ? 'Projets open-source' : 'Open-source projects' },
+    { icon: Server, value: '3', label: ht('kpis.appsInProduction') },
+    { icon: Users, value: '15k+', label: ht('kpis.usersServed') },
+    { icon: CheckCircle2, value: '99.9%', label: ht('kpis.uptime') },
+    { icon: BookOpen, value: '3', label: ht('kpis.openSourceProjects') },
   ];
 
   // Social proof
   const socialProof = [
-    { icon: Star, value: '42', label: locale === 'fr' ? 'Étoiles GitHub' : 'GitHub stars' },
-    { icon: Users, value: '8', label: locale === 'fr' ? 'Contributeurs' : 'Contributors' },
-    { icon: Server, value: '5', label: locale === 'fr' ? 'Déploiements prod' : 'Prod deployments' },
+    { icon: Star, value: '42', label: ht('socialProof.githubStars') },
+    { icon: Users, value: '8', label: ht('socialProof.contributors') },
+    { icon: Server, value: '5', label: ht('socialProof.prodDeployments') },
   ];
 
   return (
@@ -174,12 +175,12 @@ export default async function HomePage() {
                 03 // Architecture
               </p>
               <h2 className="mt-1 text-3xl font-bold tracking-tight">
-                {locale === 'fr' ? 'Projets Sélectionnés' : 'Featured Projects'}
+                {ht('projectsSection.featuredProjects')}
               </h2>
             </div>
             <Button asChild variant="link" className="text-primary">
               <Link href="/projets">
-                {locale === 'fr' ? 'Tous les projets' : 'All projects'} →
+                {ht('projectsSection.allProjects')} →
               </Link>
             </Button>
           </div>
@@ -201,12 +202,8 @@ export default async function HomePage() {
                     </span>
                     <span className="rounded-full border border-primary/40 bg-primary/10 px-2.5 py-0.5 text-xs font-mono text-primary">
                       {project.status === 'completed'
-                        ? locale === 'fr'
-                          ? 'Réalisé'
-                          : 'Completed'
-                        : locale === 'fr'
-                          ? 'En cours'
-                          : 'In progress'}
+                        ? ht('projects.completed')
+                        : ht('projects.inProgress')}
                     </span>
                   </div>
 
@@ -236,7 +233,7 @@ export default async function HomePage() {
                   <div className="mt-auto pt-4 border-t border-border flex items-center justify-between">
                     <Button asChild size="sm" className="gap-1.5">
                       <Link href={"/projets/" + project.slug}>
-                        <span>{locale === 'fr' ? "Voir l'étude de cas" : 'View case study'}</span>
+                        <span>{ht('projectsSection.viewCaseStudy')}</span>
                         <ArrowUpRight className="h-4 w-4" />
                       </Link>
                     </Button>
@@ -248,7 +245,7 @@ export default async function HomePage() {
                         className="gap-1.5 border-white/20 bg-white/5 text-white hover:bg-white/15"
                       >
                         <a href={project.demoUrl} target="_blank" rel="noopener noreferrer">
-                          <span>{locale === 'fr' ? 'Démo en direct' : 'Live demo'}</span>
+                          <span>{ht('projectsSection.liveDemo')}</span>
                           <ExternalLink className="h-3.5 w-3.5" />
                         </a>
                       </Button>
@@ -269,12 +266,12 @@ export default async function HomePage() {
               01 // Stack & Outils
             </p>
             <h2 className="mt-1 text-3xl font-bold tracking-tight">
-              {locale === 'fr' ? 'Domaines de Compétences' : 'Core Competencies'}
+              {ht('skillsSection.coreCompetencies')}
             </h2>
           </div>
           <Button asChild variant="link" className="text-primary">
             <Link href="/competences">
-              {locale === 'fr' ? 'Tout voir' : 'View all'} →
+              {ht('skillsSection.viewAll')} →
             </Link>
           </Button>
         </div>
@@ -290,7 +287,7 @@ export default async function HomePage() {
               02 // Accréditations
             </p>
             <h2 className="mt-1 text-3xl font-bold tracking-tight">
-              {locale === 'fr' ? 'Certifications & Formations' : 'Certifications & Credentials'}
+              {ht('certificationsSection.certificationsCredentials')}
             </h2>
           </div>
 
@@ -310,7 +307,7 @@ export default async function HomePage() {
               <span>05 // UADB</span>
             </div>
             <h2 className="text-2xl font-bold">
-              {locale === 'fr' ? 'Parcours Universitaire' : 'Academic Path'}
+              {ht('educationSection.academicPath')}
             </h2>
             <div className="space-y-4">
               {EDUCATION_TIMELINE.map((edu) => (
@@ -327,14 +324,10 @@ export default async function HomePage() {
             <div className="space-y-3">
               <p className="font-mono text-xs text-primary">06 // Contact</p>
               <h2 className="text-2xl font-bold">
-                {locale === 'fr'
-                  ? 'Prêt à collaborer sur votre prochain projet ?'
-                  : 'Ready to collaborate on your next project?'}
+                {ht('contactSection.readyToCollaborate')}
               </h2>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                {locale === 'fr'
-                  ? 'Disponible pour un stage d\'ingénierie logicielle, un projet Systèmes d\'Information ou un échange autour de mes travaux.'
-                  : 'Available for a software engineering internship, an Information Systems project, or a discussion about my work.'}
+                {ht('contactSection.availableFor')}
               </p>
             </div>
             <div className="pt-6 flex flex-wrap gap-3">

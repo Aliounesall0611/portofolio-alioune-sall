@@ -1,4 +1,4 @@
-import { getLocale } from 'next-intl/server';
+import { getTranslations, getLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { prisma } from '@/lib/prisma';
 import { BookOpen, ArrowUpRight, Calendar } from 'lucide-react';
@@ -7,6 +7,7 @@ export const revalidate = 60; // ISR - revalidate every 60 seconds
 
 export default async function BlogPage() {
   const locale = (await getLocale()) as 'fr' | 'en';
+  const t = await getTranslations('Blog');
   let posts: Awaited<ReturnType<typeof prisma.blogPost.findMany>> = [];
 
   try {
@@ -23,23 +24,19 @@ export default async function BlogPage() {
       <div className="mb-12 space-y-3">
         <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-mono text-primary">
           <BookOpen className="h-3.5 w-3.5" />
-          {locale === 'fr' ? 'Notes techniques & Veille' : 'Technical Notes & Articles'}
+          {t('technicalNotesArticles')}
         </div>
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          {locale === 'fr' ? 'Blog & Publications' : 'Blog & Publications'}
+          {t('blogPublications')}
         </h1>
         <p className="text-muted-foreground">
-          {locale === 'fr'
-            ? 'Retours d’expérience sur l’ingénierie logicielle, les systèmes d’information et le cloud.'
-            : 'Insights on software engineering, information systems, and cloud architecture.'}
+          {t('description')}
         </p>
       </div>
 
       {posts.length === 0 ? (
         <div className="rounded-2xl border border-border bg-card/60 p-10 text-center text-sm text-muted-foreground">
-          {locale === 'fr'
-            ? 'Les premiers articles techniques sont en cours de rédaction.'
-            : 'First technical articles are currently being drafted.'}
+          {t('noArticles')}
         </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-2">
@@ -81,7 +78,7 @@ export default async function BlogPage() {
                     ))}
                   </div>
                   <span className="inline-flex items-center gap-1 text-xs font-medium text-primary">
-                    {locale === 'fr' ? 'Lire' : 'Read'}
+                    {t('read')}
                     <ArrowUpRight className="h-4 w-4" />
                   </span>
                 </div>

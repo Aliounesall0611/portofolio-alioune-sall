@@ -1,14 +1,14 @@
 'use client';
 
 import * as React from 'react';
-import { useLocale } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { Send, CheckCircle2, Mail, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { submitContactMessageAction } from '@/server/admin-actions';
 import { useAction } from '@/hooks/use-action';
 
 export default function ContactPage() {
-  const locale = useLocale() as 'fr' | 'en';
+  const t = useTranslations('Contact');
   const [submitted, setSubmitted] = React.useState(false);
 
   const { execute, isPending } = useAction({
@@ -31,12 +31,10 @@ export default function ContactPage() {
           Contact
         </div>
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          {locale === 'fr' ? 'Entrons en contact' : 'Get in Touch'}
+          {t('getInTouch')}
         </h1>
         <p className="text-muted-foreground">
-          {locale === 'fr'
-            ? 'Pour une opportunité de stage, un projet collaboratif ou un échange académique.'
-            : 'For an internship opportunity, collaborative project, or academic discussion.'}
+          {t('description')}
         </p>
       </div>
 
@@ -46,7 +44,7 @@ export default function ContactPage() {
             <MapPin className="mt-1 h-5 w-5 text-primary" />
             <div>
               <h2 className="text-sm font-semibold">
-                {locale === 'fr' ? 'Localisation' : 'Location'}
+                {t('location')}
               </h2>
               <p className="text-sm text-muted-foreground">Bambey, Diourbel, Sénégal</p>
             </div>
@@ -65,15 +63,13 @@ export default function ContactPage() {
             <div className="flex flex-col items-center justify-center py-10 text-center space-y-3">
               <CheckCircle2 className="h-12 w-12 text-primary" />
               <h2 className="text-xl font-bold">
-                {locale === 'fr' ? 'Message envoyé !' : 'Message sent!'}
+                {t('messageSent')}
               </h2>
               <p className="text-sm text-muted-foreground">
-                {locale === 'fr'
-                  ? 'Merci pour votre message. Il a bien été enregistré et je vous répondrai rapidement.'
-                  : 'Thank you for reaching out. Your message has been saved and I will reply shortly.'}
+                {t('messageSentDesc')}
               </p>
               <Button variant="outline" size="sm" onClick={() => setSubmitted(false)}>
-                {locale === 'fr' ? 'Envoyer un autre message' : 'Send another message'}
+                {t('sendAnotherMessage')}
               </Button>
             </div>
           ) : (
@@ -81,7 +77,7 @@ export default function ContactPage() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <label htmlFor="name" className="text-sm font-medium">
-                    {locale === 'fr' ? 'Nom complet' : 'Full name'}
+                    {t('fullName')}
                   </label>
                   <input
                     id="name"
@@ -105,7 +101,7 @@ export default function ContactPage() {
 
               <div className="space-y-1.5">
                 <label htmlFor="subject" className="text-sm font-medium">
-                  {locale === 'fr' ? 'Sujet' : 'Subject'}
+                  {t('subject')}
                 </label>
                 <input
                   id="subject"
@@ -131,10 +127,10 @@ export default function ContactPage() {
                 type="submit"
                 className="gap-2"
                 isLoading={isPending}
-                loadingText={locale === 'fr' ? 'Envoi en cours...' : 'Sending...'}
+                loadingText={t('sending')}
               >
                 <Send className="h-4 w-4" />
-                {locale === 'fr' ? 'Envoyer le message' : 'Send message'}
+                {t('sendMessage')}
               </Button>
             </form>
           )}
