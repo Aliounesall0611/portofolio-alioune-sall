@@ -55,23 +55,32 @@ export async function loginAdminAction(prevState: { error?: string } | null, for
   });
   if (!parsed.success) return { error: 'Identifiants invalides.' };
 
-  const envEmail = process.env.ADMIN_EMAIL || 'sallalioune57@gmail.com';
-  const envPassword = process.env.ADMIN_PASSWORD;
-
-  try {
-    const user = await prisma.adminUser.findUnique({ where: { email: parsed.data.email } });
-    if (!user || !(await bcrypt.compare(parsed.data.password, user.passwordHash))) {
-      return { error: 'Email ou mot de passe incorrect.' };
-    }
-    await createAdminSession({ userId: user.id, email: user.email, name: user.name });
-    await logAudit('LOGIN', 'AdminUser', user.id, 'Connexion au tableau de bord', user.id);
-  } catch (error) {
-    if (envPassword && parsed.data.email === envEmail && parsed.data.password === envPassword) {
-      await createAdminSession({ userId: 'fallback-admin', email: envEmail, name: 'Alioune Sall' });
-    } else {
-      return { error: `Connexion base impossible : ${error instanceof Error ? error.message : 'Erreur réseau'}` };
-    }
+  // Rate limiting: max 5 attempts per 15 minutes per IP
+  const clientIp = formData.get('_clientIp') as string || 'unknown';
+  const recentAttempts = await prisma.loginAttempt.count({
+    where: {
+      ip: clientIp,
+      createdAt: { gte: new Date(Date.now() - 15 * 60 * 1000) },
+    },
+  });
+  if (recentAttempts >= 5) {
+    return { error: 'Trop de tentatives. Réessayez dans 15 minutes.' };
   }
+
+  const user = await prisma.adminUser.findUnique({ where: { email: parsed.data.email } });
+  const isValid = Boolean(user && await bcrypt.compare(parsed.data.password, user.passwordHash));
+
+  // Log attempt (success or failure)
+  await prisma.loginAttempt.create({
+    data: { ip: clientIp, email: parsed.data.email, success: isValid },
+  });
+
+  if (!isValid || !user) {
+    return { error: 'Email ou mot de passe incorrect.' };
+  }
+
+  await createAdminSession({ userId: user.id, email: user.email, name: user.name });
+  await logAudit('LOGIN', 'AdminUser', user.id, 'Connexion au tableau de bord', user.id);
   redirect('/admin');
 }
 
