@@ -13,7 +13,9 @@
     "light": "Clair",
     "dark": "Sombre",
     "system": "Système",
-    "label": "Changer le thème"
+    "label": "Changer le thème",
+    "languageLabel": "Choisir la langue",
+    "themeLabel": "Choisir le thème"
   },
   "Hero": {
     "badge": "Master 1 Systèmes d'Information — UADB",
@@ -63,6 +65,9 @@
     "contactSection": {
       "readyToCollaborate": "Prêt à collaborer sur votre prochain projet ?",
       "availableFor": "Disponible pour un stage d'ingénierie logicielle, un projet Systèmes d'Information ou un échange autour de mes travaux."
+    },
+    "blog": {
+      "blogPublications": "Blog & Publications"
     }
   },
   "About": {
@@ -86,7 +91,19 @@
     "systemObjectives": "2. Objectifs du système",
     "architectureImplementation": "3. Architecture & Réalisation",
     "completed": "Réalisé",
-    "inProgress": "En cours"
+    "inProgress": "En cours",
+    "carouselLabel": "Carrousel des projets",
+    "carouselNavigation": "Navigation du carrousel",
+    "slidesLabel": "Diapositives des projets",
+    "slideLabel": "Diapositive",
+    "ofLabel": "sur",
+    "prevSlide": "Projet précédent",
+    "nextSlide": "Projet suivant",
+    "slideCounter": "Diapositive {current} sur {total}",
+    "expandDetails": "Développer les détails du projet",
+    "collapseDetails": "Réduire les détails du projet",
+    "viewCaseStudy": "Voir l'étude de cas",
+    "liveDemo": "Démo en direct"
   },
   "Education": {
     "academicBackground": "Parcours Académique",
@@ -107,7 +124,18 @@
   "Skills": {
     "technicalStackEngineering": "Stack Technique & Ingénierie",
     "technicalSkills": "Compétences Techniques",
-    "description": "Technologies, langages et environnements maîtrisés à travers mes projets académiques et professionnels."
+    "description": "Technologies, langages et environnements maîtrisés à travers mes projets académiques et professionnels.",
+    "carouselLabel": "Carrousel des compétences",
+    "carouselNavigation": "Navigation du carrousel",
+    "slidesLabel": "Diapositives des catégories",
+    "slideLabel": "Diapositive",
+    "ofLabel": "sur",
+    "prevSlide": "Catégorie précédente",
+    "nextSlide": "Catégorie suivante",
+    "slideCounter": "Diapositive {current} sur {total}",
+    "categoriesLabel": "Catégories de compétences",
+    "skillsLabel": "Compétences",
+    "toolsCount": "outils & technologies"
   },
   "Blog": {
     "technicalNotesArticles": "Notes techniques & Veille",
@@ -115,6 +143,33 @@
     "description": "Retours d'expérience sur l'ingénierie logicielle, les systèmes d'information et le cloud.",
     "noArticles": "Les premiers articles techniques sont en cours de rédaction.",
     "read": "Lire",
-    "backToBlog": "Retour au blog"
+    "backToBlog": "Retour au blog",
+    "carouselLabel": "Carrousel des articles",
+    "carouselNavigation": "Navigation du carrousel",
+    "slidesLabel": "Diapositives des articles",
+    "slideLabel": "Diapositive",
+    "ofLabel": "sur",
+    "prevSlide": "Article précédent",
+    "nextSlide": "Article suivant",
+    "slideCounter": "Diapositive {current} sur {total}",
+    "expandDetails": "Développer les détails de l'article",
+    "collapseDetails": "Réduire les détails de l'article",
+    "readMore": "Lire la suite",
+    "readArticle": "Lire l'article",
+    "swipeHint": "Balayez pour naviguer",
+    "tagsLabel": "Étiquettes",
+    "articleLabel": "Article"
+  },
+  "Certifications": {
+    "carouselLabel": "Carrousel des certifications",
+    "carouselNavigation": "Navigation du carrousel",
+    "slidesLabel": "Diapositives des certifications",
+    "slideLabel": "Diapositive",
+    "ofLabel": "sur",
+    "prevSlide": "Certification précédente",
+    "nextSlide": "Certification suivante",
+    "slideCounter": "Diapositive {current} sur {total}",
+    "certificationsLabel": "Certifications",
+    "verifyCredential": "Vérifier le certificat"
   }
 }

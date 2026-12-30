@@ -13,7 +13,9 @@
     "light": "Light",
     "dark": "Dark",
     "system": "System",
-    "label": "Toggle theme"
+    "label": "Toggle theme",
+    "languageLabel": "Select language",
+    "themeLabel": "Select theme"
   },
   "Hero": {
     "badge": "Master 1 Information Systems — UADB",
@@ -63,6 +65,9 @@
     "contactSection": {
       "readyToCollaborate": "Ready to collaborate on your next project?",
       "availableFor": "Available for a software engineering internship, an Information Systems project or a discussion about my work."
+    },
+    "blog": {
+      "blogPublications": "Blog & Publications"
     }
   },
   "About": {
@@ -86,7 +91,19 @@
     "systemObjectives": "2. System Objectives",
     "architectureImplementation": "3. Architecture & Implementation",
     "completed": "Completed",
-    "inProgress": "In Progress"
+    "inProgress": "In Progress",
+    "carouselLabel": "Projects carousel",
+    "carouselNavigation": "Carousel navigation",
+    "slidesLabel": "Project slides",
+    "slideLabel": "Slide",
+    "ofLabel": "of",
+    "prevSlide": "Previous project",
+    "nextSlide": "Next project",
+    "slideCounter": "Slide {current} of {total}",
+    "expandDetails": "Expand project details",
+    "collapseDetails": "Collapse project details",
+    "viewCaseStudy": "View case study",
+    "liveDemo": "Live demo"
   },
   "Education": {
     "academicBackground": "Academic Background",
@@ -107,7 +124,18 @@
   "Skills": {
     "technicalStackEngineering": "Technical Stack & Engineering",
     "technicalSkills": "Technical Skills",
-    "description": "Technologies, languages, and environments mastered across my academic and professional projects."
+    "description": "Technologies, languages, and environments mastered across my academic and professional projects.",
+    "carouselLabel": "Skills carousel",
+    "carouselNavigation": "Carousel navigation",
+    "slidesLabel": "Skill category slides",
+    "slideLabel": "Slide",
+    "ofLabel": "of",
+    "prevSlide": "Previous category",
+    "nextSlide": "Next category",
+    "slideCounter": "Slide {current} of {total}",
+    "categoriesLabel": "Skill categories",
+    "skillsLabel": "Skills",
+    "toolsCount": "tools & technologies"
   },
   "Blog": {
     "technicalNotesArticles": "Technical Notes & Articles",
@@ -115,6 +143,33 @@
     "description": "Insights on software engineering, information systems, and cloud architecture.",
     "noArticles": "First technical articles are currently being drafted.",
     "read": "Read",
-    "backToBlog": "Back to blog"
+    "backToBlog": "Back to blog",
+    "carouselLabel": "Blog posts carousel",
+    "carouselNavigation": "Carousel navigation",
+    "slidesLabel": "Article slides",
+    "slideLabel": "Slide",
+    "ofLabel": "of",
+    "prevSlide": "Previous article",
+    "nextSlide": "Next article",
+    "slideCounter": "Slide {current} of {total}",
+    "expandDetails": "Expand article details",
+    "collapseDetails": "Collapse article details",
+    "readMore": "Read more",
+    "readArticle": "Read article",
+    "swipeHint": "Swipe to navigate",
+    "tagsLabel": "Tags",
+    "articleLabel": "Article"
+  },
+  "Certifications": {
+    "carouselLabel": "Certifications carousel",
+    "carouselNavigation": "Carousel navigation",
+    "slidesLabel": "Certification slides",
+    "slideLabel": "Slide",
+    "ofLabel": "of",
+    "prevSlide": "Previous certification",
+    "nextSlide": "Next certification",
+    "slideCounter": "Slide {current} of {total}",
+    "certificationsLabel": "Certifications",
+    "verifyCredential": "Verify credential"
   }
 }

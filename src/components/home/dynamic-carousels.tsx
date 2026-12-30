@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { useTranslations } from 'next-intl';
 import type { Project, BlogPost } from '@/lib/types';
 
 export const ProjectsCarousel = dynamic(() => import('@/components/projects/projects-carousel').then((mod) => mod.ProjectsCarousel), {
@@ -20,17 +21,19 @@ export interface DynamicCarouselsProps {
 }
 
 export function DynamicCarousels({ projects, blogPosts, locale }: DynamicCarouselsProps) {
+  const t = useTranslations('Home');
+
   return (
     <>
       {projects.length > 0 && (
-        <section className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <section className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8" aria-labelledby="all-projects-heading">
           <div className="mb-6 flex items-end justify-between">
             <div>
               <p className="font-mono text-xs text-primary uppercase tracking-wider">
                 03 // Architecture
               </p>
-              <h2 className="mt-1 text-3xl font-bold tracking-tight">
-                {locale === 'fr' ? 'Tous les Projets' : 'All Projects'}
+              <h2 id="all-projects-heading" className="mt-1 text-3xl font-bold tracking-tight">
+                {t('projectsSection.allProjects')}
               </h2>
             </div>
           </div>
@@ -39,14 +42,14 @@ export function DynamicCarousels({ projects, blogPosts, locale }: DynamicCarouse
       )}
 
       {blogPosts.length > 0 && (
-        <section className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <section className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8" aria-labelledby="blog-posts-heading">
           <div className="mb-6 flex items-end justify-between">
             <div>
               <p className="font-mono text-xs text-primary uppercase tracking-wider">
                 04 // Publications
               </p>
-              <h2 className="mt-1 text-3xl font-bold tracking-tight">
-                {locale === 'fr' ? 'Derniers Articles' : 'Latest Articles'}
+              <h2 id="blog-posts-heading" className="mt-1 text-3xl font-bold tracking-tight">
+                {t('blog.blogPublications')}
               </h2>
             </div>
           </div>
