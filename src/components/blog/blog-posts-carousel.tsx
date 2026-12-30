@@ -78,23 +78,23 @@ export function BlogPostsCarousel({
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10 transition-opacity duration-500" />
 
         {/* Badges supérieurs (Date + Compteur) */}
-        <div className="absolute left-4 right-4 top-4 flex items-center justify-between font-mono text-xs sm:left-6 sm:right-6 sm:top-6">
-          <div className="flex items-center gap-2">
-            <span className="rounded-full border border-white/15 bg-black/65 px-3 py-1 text-white backdrop-blur-md flex items-center gap-1.5">
-              <Calendar className="h-3 w-3" />
+        <div className="absolute left-4 right-4 top-3 flex items-center justify-between font-mono text-[10px] sm:left-6 sm:right-6 sm:top-4">
+          <div className="flex items-center gap-1.5">
+            <span className="rounded-full border border-white/15 bg-black/65 px-2.5 py-0.5 text-white backdrop-blur-md flex items-center gap-1">
+              <Calendar className="h-2.5 w-2.5" />
               {formattedDate}
             </span>
-            <span className="rounded-full border border-white/10 bg-black/50 px-2.5 py-1 text-[11px] text-zinc-300 backdrop-blur-md">
+            <span className="rounded-full border border-white/10 bg-black/50 px-2 py-0.5 text-[10px] text-zinc-300 backdrop-blur-md">
               0{currentIndex + 1} / 0{total}
             </span>
           </div>
-          <span className="rounded-full border border-primary/40 bg-black/70 px-3 py-1 text-primary backdrop-blur-md">
+          <span className="rounded-full border border-primary/40 bg-black/70 px-2.5 py-0.5 text-primary backdrop-blur-md text-[10px]">
             {locale === 'fr' ? 'Article' : 'Article'}
           </span>
         </div>
 
         {/* CONTENU PRINCIPAL */}
-        <div className="relative h-full flex flex-col p-5 sm:p-8">
+        <div className="relative h-full flex flex-col pt-16 sm:pt-20 px-5 sm:px-8 pb-5">
           {/* Tags */}
           <div className="flex flex-wrap gap-1.5 mb-4">
             {post.tags.slice(0, 4).map((tag) => (
