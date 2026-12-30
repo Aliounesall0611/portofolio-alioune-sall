@@ -4,7 +4,7 @@ import { getMessages } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { ThemeProvider } from '@/components/providers/theme-provider';
-import { Navbar } from '@/components/layout/navbar';
+import { StickyHeader } from '@/components/layout/sticky-header';
 import { Footer } from '@/components/layout/footer';
 import { Providers } from '@/app/providers';
 import { geistSans, geistMono } from '@/lib/fonts';
@@ -42,7 +42,7 @@ export default async function LocaleLayout({
           >
             <NextIntlClientProvider messages={messages}>
               <div className="relative flex min-h-screen flex-col">
-                <Navbar />
+                <StickyHeader locale={locale as 'fr' | 'en'} />
                 <main className="flex-1">{children}</main>
                 <Footer />
               </div>

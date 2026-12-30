@@ -6,7 +6,6 @@ import { SceneWrapper } from '@/components/3d/scene-wrapper';
 import { SkillsCarousel, CertificationsCarousel, DBSkillCategory, DBCertification } from '@/components/skills/skills-certs-carousel';
 import { PROJECTS, SKILL_CATEGORIES, EDUCATION_TIMELINE } from '@/data/portfolio-data';
 import { DynamicCarousels } from '@/components/home/dynamic-carousels';
-import { StickyHeader } from '@/components/layout/sticky-header';
 import {
   getPublishedProjects,
   getSkillCategories,
@@ -80,9 +79,6 @@ export default async function HomePage() {
 
   return (
     <div className="relative">
-      {/* Sticky Header avec CTA principaux */}
-      <StickyHeader locale={locale} />
-
       {/* 3D Scene en arrière-plan (différé) */}
       <SceneWrapper />
 
@@ -120,17 +116,6 @@ export default async function HomePage() {
                     <p className="text-xs text-muted-foreground">{kpi.label}</p>
                   </div>
                 </div>
-              ))}
-            </div>
-
-            {/* Social Proof */}
-            <div className="flex flex-wrap items-center gap-6 pt-4 border-t border-border/50 text-sm text-muted-foreground">
-              {socialProof.map((item, idx) => (
-                <span key={idx} className="flex items-center gap-1.5">
-                  <item.icon className="h-4 w-4 text-primary/70" />
-                  <span className="font-mono text-primary">{item.value}</span>
-                  <span>{item.label}</span>
-                </span>
               ))}
             </div>
 
@@ -313,8 +298,8 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 5. CARROUSEL PROJETS COMPLET (après la grille) */}
-      <DynamicCarousels projects={projects} blogPosts={blogPosts} locale={locale} />
+      {/* 5. CARROUSEL ARTICLES DE BLOG */}
+      <DynamicCarousels blogPosts={blogPosts} locale={locale} />
 
       {/* 6. PARCOURS & CONTACT FINAL */}
       <section className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
