@@ -1,3 +1,4 @@
+import * as React from 'react';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
@@ -31,8 +32,11 @@ import {
   ExternalLink,
   Award,
   Layers,
+  Menu,
+  ChevronLeft,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,53 +44,6 @@ export default async function AdminDashboardPage() {
   const session = await getAdminSession();
   if (!session) {
     redirect('/admin/login');
-  }
-
-  // Ensure tables exist (run once via migration in production)
-  try {
-    await prisma.$executeRawUnsafe(`
-      CREATE TABLE IF NOT EXISTS "Certification" (
-        "id" TEXT NOT NULL,
-        "titleFr" TEXT NOT NULL,
-        "titleEn" TEXT,
-        "issuer" TEXT NOT NULL,
-        "year" TEXT NOT NULL,
-        "credentialId" TEXT,
-        "verifyUrl" TEXT,
-        "order" INTEGER NOT NULL DEFAULT 0,
-        "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        CONSTRAINT "Certification_pkey" PRIMARY KEY ("id")
-      );
-    `);
-
-    await prisma.$executeRawUnsafe(`
-      CREATE TABLE IF NOT EXISTS "BlogPost" (
-        "id" TEXT NOT NULL,
-        "slug" TEXT NOT NULL,
-        "published" BOOLEAN NOT NULL DEFAULT true,
-        "tags" TEXT[],
-        "titleFr" TEXT NOT NULL,
-        "excerptFr" TEXT NOT NULL,
-        "contentFr" TEXT NOT NULL,
-        "titleEn" TEXT,
-        "excerptEn" TEXT,
-        "contentEn" TEXT,
-        "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        CONSTRAINT "BlogPost_pkey" PRIMARY KEY ("id")
-      );
-    `);
-
-    await prisma.$executeRawUnsafe(`
-      CREATE UNIQUE INDEX IF NOT EXISTS "BlogPost_slug_key" ON "BlogPost"("slug");
-    `);
-
-    await prisma.$executeRawUnsafe(`
-      ALTER TABLE "Project" ADD COLUMN IF NOT EXISTS "demoUrl" TEXT;
-    `);
-  } catch {
-    // Tables already exist, ignore
   }
 
   // Use cached data access for admin dashboard
@@ -118,9 +75,118 @@ export default async function AdminDashboardPage() {
 
   const totalSkills = skillCategories.reduce((acc, cat) => acc + cat.skills.length, 0);
   const unreadCount = messages.filter((m) => !m.read).length;
+  const [sidebarOpen, setSidebarOpen] = React.useState(false);
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
+      {/* Mobile drawer trigger */}
+      <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
+        <SheetTrigger asChild>
+          <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Ouvrir le menu">
+            <Menu className="h-5 w-5" />
+          </Button>
+        </SheetTrigger>
+        <SheetContent className="w-64 p-0 bg-card border-r border-border">
+          <div className="flex h-full flex-col">
+            <div className="flex items-center justify-between border-b border-border px-4 py-3">
+              <p className="font-mono text-sm font-bold tracking-tight">
+                <span className="text-muted-foreground">&lt;</span>
+                <span className="text-foreground">Alioune</span>{' '}
+                <span className="text-primary">lastName</span>
+                <span className="text-muted-foreground">=</span>
+                <span className="text-emerald-400">&quot;SALL&quot;</span>
+                <span className="text-muted-foreground">/&gt;</span>
+              </p>
+              <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(false)} aria-label="Fermer le menu">
+                <X className="h-5 w-5" />
+              </Button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-4 space-y-6">
+              <p className="font-mono text-[11px] text-primary">Studio CMS • Master 1 SI</p>
+              <nav className="space-y-1.5">
+                <a
+                  href="#overview"
+                  onClick={() => setSidebarOpen(false)}
+                  className="flex items-center gap-3 rounded-lg bg-primary/10 px-3.5 py-2.5 text-sm font-medium text-primary transition-all"
+                >
+                  <LayoutDashboard className="h-4 w-4" />
+                  Vue d'ensemble
+                </a>
+                <a
+                  href="#projects"
+                  onClick={() => setSidebarOpen(false)}
+                  className="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:bg-card hover:text-foreground"
+                >
+                  <FolderGit2 className="h-4 w-4 text-primary/80" />
+                  Projets & Carrousel
+                </a>
+                <a
+                  href="#skills-certs"
+                  onClick={() => setSidebarOpen(false)}
+                  className="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:bg-card hover:text-foreground"
+                >
+                  <Award className="h-4 w-4 text-primary/80" />
+                  Compétences & Certifs
+                </a>
+                <a
+                  href="#blog"
+                  onClick={() => setSidebarOpen(false)}
+                  className="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:bg-card hover:text-foreground"
+                >
+                  <BookOpen className="h-4 w-4 text-primary/80" />
+                  Articles de Blog
+                </a>
+                <a
+                  href="#messages"
+                  onClick={() => setSidebarOpen(false)}
+                  className="flex items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:bg-card hover:text-foreground"
+                >
+                  <span className="flex items-center gap-3">
+                    <Mail className="h-4 w-4 text-primary/80" />
+                    Messagerie
+                  </span>
+                  {unreadCount > 0 && (
+                    <span className="rounded-full bg-primary px-2 py-0.5 font-mono text-[10px] font-bold text-primary-foreground">
+                      {unreadCount}
+                    </span>
+                  )}
+                </a>
+                <a
+                  href="#audit"
+                  onClick={() => setSidebarOpen(false)}
+                  className="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:bg-card hover:text-foreground"
+                >
+                  <History className="h-4 w-4 text-primary/80" />
+                  Journal d'audit
+                </a>
+                <a
+                  href="/fr/cv"
+                  target="_blank"
+                  onClick={() => setSidebarOpen(false)}
+                  className="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:bg-card hover:text-foreground"
+                >
+                  <FileText className="h-4 w-4 text-primary/80" />
+                  Studio CV A4
+                </a>
+              </nav>
+              <div className="rounded-xl border border-border bg-background/70 p-4 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-semibold">
+                  <span className="relative flex h-2.5 w-2.5">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
+                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary" />
+                  </span>
+                  PostgreSQL Neon Actif
+                </div>
+                <p className="flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
+                  <Database className="h-3 w-3 text-primary" />
+                  HTTPS Serverless Sync
+                </p>
+              </div>
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
+
       {/* SIDEBAR LATÉRALE */}
       <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-border/80 bg-card/50 p-6 backdrop-blur-xl lg:flex">
         <div className="space-y-8">

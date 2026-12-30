@@ -80,10 +80,11 @@ export default function ContactPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <label className="text-sm font-medium">
+                  <label htmlFor="name" className="text-sm font-medium">
                     {locale === 'fr' ? 'Nom complet' : 'Full name'}
                   </label>
                   <input
+                    id="name"
                     name="name"
                     type="text"
                     required
@@ -91,8 +92,9 @@ export default function ContactPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-sm font-medium">Email</label>
+                  <label htmlFor="email" className="text-sm font-medium">Email</label>
                   <input
+                    id="email"
                     name="email"
                     type="email"
                     required
@@ -102,10 +104,11 @@ export default function ContactPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-sm font-medium">
+                <label htmlFor="subject" className="text-sm font-medium">
                   {locale === 'fr' ? 'Sujet' : 'Subject'}
                 </label>
                 <input
+                  id="subject"
                   name="subject"
                   type="text"
                   required
@@ -114,8 +117,9 @@ export default function ContactPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-sm font-medium">Message</label>
+                <label htmlFor="message" className="text-sm font-medium">Message</label>
                 <textarea
+                  id="message"
                   name="message"
                   rows={5}
                   required

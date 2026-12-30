@@ -11,29 +11,13 @@ import {
   Layers,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-
-export interface DBProject {
-  id: string;
-  slug: string;
-  year: string;
-  status: string;
-  imageUrl: string | null;
-  githubUrl?: string | null;
-  demoUrl?: string | null;
-  stack: string[];
-  titleFr: string;
-  subtitleFr: string;
-  descriptionFr: string;
-  titleEn: string | null;
-  subtitleEn: string | null;
-  descriptionEn: string | null;
-}
+import type { Project } from '@/lib/types';
 
 export function ProjectsCarousel({
   projects,
   locale,
 }: {
-  projects: DBProject[];
+  projects: Project[];
   locale: 'fr' | 'en';
 }) {
   const [currentIndex, setCurrentIndex] = React.useState(0);
@@ -54,6 +38,8 @@ export function ProjectsCarousel({
 
   React.useEffect(() => {
     if (isPaused || isExpandedMobile || total <= 1) return;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
     const timer = setInterval(goToNext, 5000);
     return () => clearInterval(timer);
   }, [isPaused, isExpandedMobile, total, goToNext]);
@@ -77,7 +63,11 @@ export function ProjectsCarousel({
     >
       {/* CARTE UNIQUE PLEINE SCÈNE */}
       <article
-        onClick={() => setIsExpandedMobile((prev) => !prev)}
+        onClick={(e: React.MouseEvent<HTMLDivElement>) => {
+          // Ne pas toggler si on clique sur un élément interactif (lien, bouton)
+          if ((e.target as Element).closest('a, button, [role="button"]')) return;
+          setIsExpandedMobile((prev) => !prev);
+        }}
         className="group relative h-[380px] w-full cursor-pointer overflow-hidden rounded-2xl border border-border bg-card/85 shadow-xl backdrop-blur-md transition-all duration-500 hover:border-primary/60 hover:shadow-2xl hover:shadow-primary/15 sm:h-[460px]"
       >
         {/* Visuel d'arrière-plan */}

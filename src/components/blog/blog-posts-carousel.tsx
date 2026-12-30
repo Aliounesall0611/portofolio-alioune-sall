@@ -4,20 +4,7 @@ import * as React from 'react';
 import { Link } from '@/i18n/navigation';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Calendar, Tag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-
-export interface DBBlogPost {
-  id: string;
-  slug: string;
-  titleFr: string;
-  titleEn: string | null;
-  excerptFr: string;
-  excerptEn: string | null;
-  contentFr: string;
-  contentEn: string | null;
-  tags: string[];
-  createdAt: Date;
-  published: boolean;
-}
+import type { BlogPost } from '@/lib/types';
 
 export function BlogPostsCarousel({
   posts,
@@ -25,7 +12,7 @@ export function BlogPostsCarousel({
   autoPlay = true,
   interval = 5000,
 }: {
-  posts: DBBlogPost[];
+  posts: BlogPost[];
   locale: 'fr' | 'en';
   autoPlay?: boolean;
   interval?: number;
@@ -48,6 +35,8 @@ export function BlogPostsCarousel({
 
   React.useEffect(() => {
     if (!autoPlay || isPaused || isExpandedMobile || total <= 1) return;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
     const timer = setInterval(goToNext, interval);
     return () => clearInterval(timer);
   }, [autoPlay, isPaused, isExpandedMobile, total, goToNext, interval]);
@@ -70,7 +59,10 @@ export function BlogPostsCarousel({
     >
       {/* CARTE ARTICLE */}
       <article
-        onClick={() => setIsExpandedMobile((prev) => !prev)}
+        onClick={(e: React.MouseEvent<HTMLDivElement>) => {
+          if ((e.target as Element).closest('a, button, [role="button"]')) return;
+          setIsExpandedMobile((prev) => !prev);
+        }}
         className="group relative h-[420px] w-full cursor-pointer overflow-hidden rounded-2xl border border-border bg-card/85 shadow-xl backdrop-blur-md transition-all duration-500 hover:border-primary/60 hover:shadow-2xl hover:shadow-primary/15 sm:h-[500px]"
       >
         {/* Fond avec gradient animé basé sur les tags */}
@@ -159,12 +151,13 @@ export function BlogPostsCarousel({
 
             {/* CTA Link */}
             <div className="mt-6 pt-4 border-t border-white/10">
-              <Button asChild size="sm" className="gap-1.5 w-full sm:w-auto bg-primary/20 hover:bg-primary/30 border-primary/30 text-white">
-                <Link href={`/blog/${post.slug}`}>
-                  <span>{locale === 'fr' ? 'Lire l\'article' : 'Read article'}</span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </Link>
-              </Button>
+              <Link
+                href={`/blog/${post.slug}`}
+                className="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto px-4 py-2 text-sm font-medium text-white bg-primary/20 hover:bg-primary/30 border border-primary/30 rounded-lg transition-colors"
+              >
+                <span>{locale === 'fr' ? 'Lire l\'article' : 'Read article'}</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
             </div>
           </div>
         </div>

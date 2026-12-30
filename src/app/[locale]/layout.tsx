@@ -11,8 +11,8 @@ import { geistSans, geistMono } from '@/lib/fonts';
 import '../globals.css';
 
 export const metadata: Metadata = {
-  title: 'Alioune Sall | Ingénierie Logicielle & Systèmes d\'Information',
-  description: 'Portfolio professionnel et académique — Master 1 Systèmes d\'Information (UADB)',
+  title: 'Alioune Sall | Ingénierie Logicielle & Systèmes d&apos;Information',
+  description: 'Portfolio professionnel et académique — Master 1 Systèmes d&apos;Information (UADB)',
 };
 
 export default async function LocaleLayout({

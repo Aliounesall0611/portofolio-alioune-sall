@@ -39,9 +39,7 @@ function CameraRig() {
     const targetY = THREE.MathUtils.lerp(0, focusY, diveFactor) + state.pointer.y * 0.15;
     const targetZ = 6.5 - p * 14.5;
 
-    camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetX, 0.06);
-    camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetY, 0.06);
-    camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetZ, 0.06);
+    camera.position.lerp(new THREE.Vector3(targetX, targetY, targetZ), 0.06);
 
     camera.lookAt(
       THREE.MathUtils.lerp(0, focusX, diveFactor),

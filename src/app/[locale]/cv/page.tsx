@@ -124,8 +124,7 @@ export default function CVStudioPage() {
                   onClick={() => setAccentColor(c.value)}
                   className={`h-8 w-8 rounded-full border-2 transition-transform ${
                     accentColor === c.value ? 'scale-110 border-foreground' : 'border-transparent'
-                  }`}
-                  style={{ backgroundColor: c.value }}
+                  } bg-[${c.value}]`}
                   title={c.label}
                 />
               ))}

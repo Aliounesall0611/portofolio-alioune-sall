@@ -21,6 +21,37 @@ export interface DBCertification {
   verifyUrl: string | null;
 }
 
+function ScrollIndicators({
+  count,
+  currentIndex,
+  onIndexClick,
+}: {
+  count: number;
+  currentIndex: number;
+  onIndexClick: (index: number) => void;
+}) {
+  if (count <= 1) return null;
+  return (
+    <div className="flex items-center justify-center gap-1.5 mt-4" role="tablist" aria-label="Navigation du carrousel">
+      {Array.from({ length: count }, (_, i) => (
+        <button
+          key={i}
+          type="button"
+          role="tab"
+          aria-selected={i === currentIndex}
+          aria-label={`Aller à l'élément ${i + 1}`}
+          onClick={() => onIndexClick(i)}
+          className={`h-2 w-2 rounded-full transition-all duration-300 ${
+            i === currentIndex
+              ? 'w-6 bg-primary'
+              : 'bg-border hover:bg-primary/50'
+          }`}
+        />
+      ))}
+    </div>
+  );
+}
+
 export function SkillsCarousel({
   categories,
   locale,
@@ -30,6 +61,7 @@ export function SkillsCarousel({
 }) {
   const trackRef = React.useRef<HTMLDivElement>(null);
   const [paused, setPaused] = React.useState(false);
+  const [currentIndex, setCurrentIndex] = React.useState(0);
 
   const slide = (dir: 'left' | 'right') => {
     const el = trackRef.current;
@@ -38,19 +70,44 @@ export function SkillsCarousel({
     el.scrollBy({ left: dir === 'right' ? step : -step, behavior: 'smooth' });
   };
 
+  const goToIndex = (index: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const step = (el.firstElementChild?.clientWidth || 340) + 24;
+    el.scrollTo({ left: step * index, behavior: 'smooth' });
+    setCurrentIndex(index);
+  };
+
   React.useEffect(() => {
     if (paused || categories.length <= 1) return;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
     const timer = setInterval(() => {
       const el = trackRef.current;
       if (!el) return;
       if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 10) {
         el.scrollTo({ left: 0, behavior: 'smooth' });
+        setCurrentIndex(0);
       } else {
         slide('right');
+        setCurrentIndex((prev) => (prev + 1) % categories.length);
       }
     }, 3800);
     return () => clearInterval(timer);
   }, [paused, categories.length]);
+
+  // Update currentIndex on manual scroll
+  React.useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const handleScroll = () => {
+      const step = (el.firstElementChild?.clientWidth || 340) + 24;
+      const index = Math.round(el.scrollLeft / step);
+      setCurrentIndex(Math.min(index, categories.length - 1));
+    };
+    el.addEventListener('scroll', handleScroll, { passive: true });
+    return () => el.removeEventListener('scroll', handleScroll);
+  }, [categories.length]);
 
   return (
     <div
@@ -119,6 +176,8 @@ export function SkillsCarousel({
           </div>
         ))}
       </div>
+
+      <ScrollIndicators count={categories.length} currentIndex={currentIndex} onIndexClick={goToIndex} />
     </div>
   );
 }
@@ -132,6 +191,7 @@ export function CertificationsCarousel({
 }) {
   const trackRef = React.useRef<HTMLDivElement>(null);
   const [paused, setPaused] = React.useState(false);
+  const [currentIndex, setCurrentIndex] = React.useState(0);
 
   const slide = (dir: 'left' | 'right') => {
     const el = trackRef.current;
@@ -140,19 +200,44 @@ export function CertificationsCarousel({
     el.scrollBy({ left: dir === 'right' ? step : -step, behavior: 'smooth' });
   };
 
+  const goToIndex = (index: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const step = (el.firstElementChild?.clientWidth || 320) + 24;
+    el.scrollTo({ left: step * index, behavior: 'smooth' });
+    setCurrentIndex(index);
+  };
+
   React.useEffect(() => {
     if (paused || certifications.length <= 1) return;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
     const timer = setInterval(() => {
       const el = trackRef.current;
       if (!el) return;
       if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 10) {
         el.scrollTo({ left: 0, behavior: 'smooth' });
+        setCurrentIndex(0);
       } else {
         slide('right');
+        setCurrentIndex((prev) => (prev + 1) % certifications.length);
       }
     }, 4500);
     return () => clearInterval(timer);
   }, [paused, certifications.length]);
+
+  // Update currentIndex on manual scroll
+  React.useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const handleScroll = () => {
+      const step = (el.firstElementChild?.clientWidth || 320) + 24;
+      const index = Math.round(el.scrollLeft / step);
+      setCurrentIndex(Math.min(index, certifications.length - 1));
+    };
+    el.addEventListener('scroll', handleScroll, { passive: true });
+    return () => el.removeEventListener('scroll', handleScroll);
+  }, [certifications.length]);
 
   if (certifications.length === 0) return null;
 
@@ -230,6 +315,8 @@ export function CertificationsCarousel({
           );
         })}
       </div>
+
+      <ScrollIndicators count={certifications.length} currentIndex={currentIndex} onIndexClick={goToIndex} />
     </div>
   );
 }

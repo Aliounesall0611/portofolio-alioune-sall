@@ -5,8 +5,6 @@ import { Button } from '@/components/ui/button';
 import { SceneWrapper } from '@/components/3d/scene-wrapper';
 import { SkillsCarousel, CertificationsCarousel, DBSkillCategory, DBCertification } from '@/components/skills/skills-certs-carousel';
 import { PROJECTS, SKILL_CATEGORIES, EDUCATION_TIMELINE } from '@/data/portfolio-data';
-import { DBProject } from '@/components/projects/projects-carousel';
-import { DBBlogPost } from '@/components/blog/blog-posts-carousel';
 import { DynamicCarousels } from '@/components/home/dynamic-carousels';
 import {
   getPublishedProjects,
@@ -14,13 +12,14 @@ import {
   getCertifications,
   getPublishedBlogPosts,
 } from '@/lib/data-access';
+import type { Project, BlogPost, SkillCategory, Certification } from '@/lib/types';
 
 export default async function HomePage() {
   const t = await getTranslations('Hero');
   const locale = (await getLocale()) as 'fr' | 'en';
 
   // Données de repli locales en cas de coupure réseau vers Neon
-  let projects: DBProject[] = PROJECTS.map((p, idx) => ({
+  let projects: Project[] = PROJECTS.map((p, idx) => ({
     id: `local-${idx}`,
     slug: p.slug,
     year: p.year,
@@ -35,7 +34,7 @@ export default async function HomePage() {
     descriptionEn: p.en.description,
   }));
 
-  let skillCategories: DBSkillCategory[] = SKILL_CATEGORIES.map((c) => ({
+  let skillCategories: SkillCategory[] = SKILL_CATEGORIES.map((c) => ({
     id: c.id,
     slug: c.id,
     titleFr: c.fr,
@@ -43,8 +42,8 @@ export default async function HomePage() {
     skills: c.skills.map((name, i) => ({ id: `${c.id}-${i}`, name })),
   }));
 
-  let certifications: DBCertification[] = [];
-  let blogPosts: DBBlogPost[] = [];
+  let certifications: Certification[] = [];
+  let blogPosts: BlogPost[] = [];
 
   try {
     // Use cached data access functions
@@ -55,10 +54,10 @@ export default async function HomePage() {
       getPublishedBlogPosts(6),
     ]);
 
-    if (dbProjects.length > 0) projects = dbProjects as DBProject[];
-    if (dbSkills.length > 0) skillCategories = dbSkills as DBSkillCategory[];
-    if (dbCerts.length > 0) certifications = dbCerts as DBCertification[];
-    if (dbBlogPosts.length > 0) blogPosts = dbBlogPosts as DBBlogPost[];
+    if (dbProjects.length > 0) projects = dbProjects as Project[];
+    if (dbSkills.length > 0) skillCategories = dbSkills as SkillCategory[];
+    if (dbCerts.length > 0) certifications = dbCerts as Certification[];
+    if (dbBlogPosts.length > 0) blogPosts = dbBlogPosts as BlogPost[];
   } catch (error) {
     console.warn('Mode hors-ligne / latence Neon : affichage des données locales.', error);
   }
@@ -68,7 +67,7 @@ export default async function HomePage() {
       <SceneWrapper />
 
       {/* 1. SECTION HERO */}
-      <section className="relative z-10 flex min-h-[calc(100vh-4rem)] items-center">
+      <section id="hero-section" className="relative z-10 flex min-h-[calc(100vh-4rem)] items-center">
         <div className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <div className="max-w-2xl space-y-6 rounded-2xl bg-background/65 p-5 backdrop-blur-md sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
             <div className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1 text-xs font-mono text-primary backdrop-blur-md">

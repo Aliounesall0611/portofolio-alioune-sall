@@ -195,7 +195,9 @@ export const getAdminDashboardData = unstable_cache(
  * Invalidate cache tags - call after mutations (server-side only)
  */
 export function invalidateCache(...tags: string[]) {
-  tags.forEach(tag => { (revalidateTag as (tag: string) => void)(tag); });
+  tags.forEach((tag) => {
+    (revalidateTag as (tag: string) => void)(tag);
+  });
 }
 
 // Helper to invalidate specific cache tags after mutations

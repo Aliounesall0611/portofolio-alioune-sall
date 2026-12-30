@@ -1,8 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { DBProject } from '@/components/projects/projects-carousel';
-import { DBBlogPost } from '@/components/blog/blog-posts-carousel';
+import type { Project, BlogPost } from '@/lib/types';
 
 export const ProjectsCarousel = dynamic(() => import('@/components/projects/projects-carousel').then((mod) => mod.ProjectsCarousel), {
   ssr: false,
@@ -15,8 +14,8 @@ export const BlogPostsCarousel = dynamic(() => import('@/components/blog/blog-po
 });
 
 export interface DynamicCarouselsProps {
-  projects: DBProject[];
-  blogPosts: DBBlogPost[];
+  projects: Project[];
+  blogPosts: BlogPost[];
   locale: 'fr' | 'en';
 }
 

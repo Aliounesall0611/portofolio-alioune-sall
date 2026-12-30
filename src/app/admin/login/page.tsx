@@ -5,16 +5,15 @@ import { Lock, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { loginAdminAction } from '@/server/admin-actions';
 import { useAction } from '@/hooks/use-action';
-import { LoadingOverlay } from '@/components/ui/loading-overlay';
 
 const loginActionWrapper = async (formData: FormData) => {
   return loginAdminAction(null, formData);
 };
 
 export default function AdminLoginPage() {
-  const { execute, isPending, error, overlayOpen, loadingMessage } = useAction({
+  const { execute, isPending, error } = useAction({
     action: loginActionWrapper,
-    mode: 'overlay',
+    mode: 'toast',
     loadingMessage: 'Connexion en cours…',
     redirectTo: '/admin',
   });
@@ -72,7 +71,6 @@ export default function AdminLoginPage() {
           </Button>
         </form>
       </div>
-      <LoadingOverlay isOpen={overlayOpen} message={loadingMessage} />
     </div>
   );
 }

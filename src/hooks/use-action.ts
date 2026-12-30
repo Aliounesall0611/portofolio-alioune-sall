@@ -1,6 +1,6 @@
 'use client';
 
-import { useTransition, useCallback, useState } from 'react';
+import { useTransition, useCallback, useState, useRef } from 'react';
 import { toast } from 'sonner';
 import { redirect } from 'next/navigation';
 
@@ -36,6 +36,13 @@ export function useAction<TData, TResult>({
   const [error, setError] = useState<Error | null>(null);
   const [overlayOpen, setOverlayOpen] = useState(false);
 
+  // Use refs to store callbacks to prevent recreation
+  const onSuccessRef = useRef(onSuccess);
+  const onErrorRef = useRef(onError);
+
+  onSuccessRef.current = onSuccess;
+  onErrorRef.current = onError;
+
   const execute = useCallback(
     async (data: TData): Promise<TResult | null> => {
       setError(null);
@@ -51,7 +58,7 @@ export function useAction<TData, TResult>({
             if (mode === 'toast' || mode === 'overlay') {
               toast.success('Opération réussie');
             }
-            onSuccess?.(result!);
+            onSuccessRef.current?.(result!);
 
             if (redirectTo) redirect(redirectTo);
           } catch (err) {
@@ -60,7 +67,7 @@ export function useAction<TData, TResult>({
             if (mode === 'toast' || mode === 'overlay') {
               toast.error(caughtError.message || 'Une erreur est survenue');
             }
-            onError?.(caughtError);
+            onErrorRef.current?.(caughtError);
           } finally {
             if (mode === 'overlay') setOverlayOpen(false);
             resolve();
@@ -70,7 +77,7 @@ export function useAction<TData, TResult>({
 
       return result;
     },
-    [action, mode, onSuccess, onError, redirectTo]
+    [action, mode, redirectTo]
   );
 
   const reset = useCallback(() => {
