@@ -7,6 +7,111 @@ import { Float, Sparkles } from '@react-three/drei';
 import { useTheme } from '@/components/providers/theme-provider';
 import gsap from 'gsap';
 
+/* ============================================================================
+   SHARED GEOMETRIES & MATERIALS (created once, reused everywhere)
+   ============================================================================ */
+
+const sharedGeometries = {
+  cloudFill: null as THREE.BufferGeometry | null,
+  cloudOutline: null as THREE.BufferGeometry | null,
+  bladeGeometry: null as THREE.ExtrudeGeometry | null,
+  tomoeGeometry: null as THREE.ExtrudeGeometry | null,
+  outerRingGeo: null as THREE.TorusGeometry | null,
+  innerRingGeo: null as THREE.TorusGeometry | null,
+  pupilGeo: null as THREE.CircleGeometry | null,
+  irisRingGeo: null as THREE.RingGeometry | null,
+  threeTomoeOuterRing: null as THREE.TorusGeometry | null,
+  threeTomoeInnerRing: null as THREE.TorusGeometry | null,
+  threeTomoePupil: null as THREE.CircleGeometry | null,
+  sasukeOuterRing: null as THREE.TorusGeometry | null,
+  sasukeBladeRing: null as THREE.TorusGeometry | null,
+  sasukePupil: null as THREE.CircleGeometry | null,
+};
+
+const sharedMaterialsCache = new Map<string, THREE.Material>();
+
+function getMaterial(key: string, factory: () => THREE.Material): THREE.Material {
+  if (!sharedMaterialsCache.has(key)) {
+    sharedMaterialsCache.set(key, factory());
+  }
+  return sharedMaterialsCache.get(key)!;
+}
+
+function initSharedAssets() {
+  if (sharedGeometries.bladeGeometry) return;
+
+  // Cloud shape
+  const cloudShape = new THREE.Shape();
+  cloudShape.moveTo(-0.55, -0.18);
+  cloudShape.lineTo(0.55, -0.18);
+  cloudShape.absarc(0.48, 0.02, 0.2, -Math.PI / 2, Math.PI * 0.65, false);
+  cloudShape.absarc(0.05, 0.16, 0.28, 0.15, Math.PI * 0.92, false);
+  cloudShape.absarc(-0.42, 0.0, 0.22, Math.PI * 0.35, Math.PI * 1.45, false);
+  cloudShape.closePath();
+
+  sharedGeometries.cloudFill = new THREE.ShapeGeometry(cloudShape);
+  sharedGeometries.cloudOutline = new THREE.EdgesGeometry(sharedGeometries.cloudFill);
+
+  // Itachi blade
+  const bladeShape = new THREE.Shape();
+  bladeShape.moveTo(0, 0.28);
+  bladeShape.bezierCurveTo(0.45, 0.65, 0.65, 1.15, 0.12, 1.48);
+  bladeShape.bezierCurveTo(0.28, 1.05, 0.12, 0.68, -0.18, 0.35);
+  bladeShape.closePath();
+  sharedGeometries.bladeGeometry = new THREE.ExtrudeGeometry(bladeShape, {
+    depth: 0.06,
+    bevelEnabled: true,
+    bevelSegments: 3,
+    steps: 1,
+    bevelSize: 0.015,
+    bevelThickness: 0.015,
+  });
+
+  // Tomoe (3-tomoe sharingan)
+  const tomoeShape = new THREE.Shape();
+  tomoeShape.absarc(0, 0, 0.14, 0, Math.PI * 1.4, false);
+  tomoeShape.bezierCurveTo(-0.22, -0.15, -0.12, -0.35, 0.04, -0.32);
+  tomoeShape.bezierCurveTo(-0.04, -0.22, -0.02, -0.12, 0.14, 0);
+  sharedGeometries.tomoeGeometry = new THREE.ExtrudeGeometry(tomoeShape, { depth: 0.04, bevelEnabled: false });
+
+  // Itachi rings
+  sharedGeometries.outerRingGeo = new THREE.TorusGeometry(1.65, 0.035, 16, 100);
+  sharedGeometries.innerRingGeo = new THREE.TorusGeometry(0.88, 0.045, 16, 80);
+  sharedGeometries.pupilGeo = new THREE.CircleGeometry(0.26, 32);
+  sharedGeometries.irisRingGeo = new THREE.RingGeometry(0.25, 0.29, 32);
+
+  // 3-tomoe sharingan rings
+  sharedGeometries.threeTomoeOuterRing = new THREE.TorusGeometry(1.55, 0.03, 16, 100);
+  sharedGeometries.threeTomoeInnerRing = new THREE.TorusGeometry(0.85, 0.015, 12, 80);
+  sharedGeometries.threeTomoePupil = new THREE.CircleGeometry(0.24, 32);
+
+  // Sasuke rings
+  sharedGeometries.sasukeOuterRing = new THREE.TorusGeometry(1.7, 0.035, 16, 100);
+  sharedGeometries.sasukeBladeRing = new THREE.TorusGeometry(1.05, 0.035, 12, 80);
+  sharedGeometries.sasukePupil = new THREE.CircleGeometry(0.22, 32);
+}
+
+/* ============================================================================
+   FRUSTUM CULLING HELPER
+   ============================================================================ */
+
+const frustum = new THREE.Frustum();
+const projScreenMatrix = new THREE.Matrix4();
+const sphere = new THREE.Sphere();
+
+function isInViewport(object: THREE.Object3D | null, camera: THREE.Camera, margin = 2): boolean {
+  if (!object) return false;
+  projScreenMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  frustum.setFromProjectionMatrix(projScreenMatrix);
+  object.getWorldPosition(sphere.center);
+  sphere.radius = margin;
+  return frustum.intersectsSphere(sphere);
+}
+
+/* ============================================================================
+   COMPONENTS
+   ============================================================================ */
+
 function CameraRig() {
   const { camera, viewport } = useThree();
   const scrollProgress = React.useRef(0);
@@ -29,6 +134,8 @@ function CameraRig() {
   }, []);
 
   useFrame((state) => {
+    if (!isInViewport(state.camera, state.camera)) return; // always true for camera, but keeps pattern
+
     const p = scrollProgress.current;
     const isMobile = viewport.width < 5.5;
     const focusX = isMobile ? 0.55 : 2.15;
@@ -51,26 +158,11 @@ function CameraRig() {
   return null;
 }
 
-/* NUAGES ROUGES AKATSUKI - VERSION COMPLÈTE (9 nuages) */
 function AkatsukiClouds({ isDark }: { isDark: boolean }) {
+  initSharedAssets();
   const groupRef = React.useRef<THREE.Group>(null);
   const crimsonColor = isDark ? '#DC2626' : '#B91C1C';
   const outlineColor = isDark ? '#F8FAFC' : '#0F172A';
-
-  const { cloudFill, cloudOutline } = React.useMemo(() => {
-    const shape = new THREE.Shape();
-    shape.moveTo(-0.55, -0.18);
-    shape.lineTo(0.55, -0.18);
-    shape.absarc(0.48, 0.02, 0.2, -Math.PI / 2, Math.PI * 0.65, false);
-    shape.absarc(0.05, 0.16, 0.28, 0.15, Math.PI * 0.92, false);
-    shape.absarc(-0.42, 0.0, 0.22, Math.PI * 0.35, Math.PI * 1.45, false);
-    shape.closePath();
-
-    const fillGeo = new THREE.ShapeGeometry(shape);
-    const edgesGeo = new THREE.EdgesGeometry(fillGeo);
-
-    return { cloudFill: fillGeo, cloudOutline: edgesGeo };
-  }, []);
 
   const clouds = React.useMemo(
     () => [
@@ -88,16 +180,19 @@ function AkatsukiClouds({ isDark }: { isDark: boolean }) {
   );
 
   useFrame((state) => {
-    if (!groupRef.current) return;
+    if (!isInViewport(groupRef.current!, state.camera, 3)) return;
     const t = state.clock.elapsedTime;
 
-    groupRef.current.children.forEach((child, idx) => {
+    groupRef.current?.children.forEach((child, idx) => {
       const cfg = clouds[idx];
       if (!cfg) return;
       child.position.x = cfg.pos[0] + Math.sin(t * cfg.speed + cfg.offset) * 0.75;
       child.position.y = cfg.pos[1] + Math.cos(t * cfg.speed * 0.8 + cfg.offset) * 0.22;
     });
   });
+
+  const cloudFill = sharedGeometries.cloudFill!;
+  const cloudOutline = sharedGeometries.cloudOutline!;
 
   return (
     <group ref={groupRef}>
@@ -124,8 +219,8 @@ function AkatsukiClouds({ isDark }: { isDark: boolean }) {
   );
 }
 
-/* 1. MANGEKYŌ SHARINGAN D'ITACHI (Bien droit, équilibré à droite) */
 function ItachiMangekyo({ isDark }: { isDark: boolean }) {
+  initSharedAssets();
   const { viewport } = useThree();
   const containerRef = React.useRef<THREE.Group>(null);
   const bladesGroupRef = React.useRef<THREE.Group>(null);
@@ -139,24 +234,11 @@ function ItachiMangekyo({ isDark }: { isDark: boolean }) {
   const crimsonColor = isDark ? '#EF4444' : '#DC2626';
   const darkMetal = isDark ? '#141418' : '#1E293B';
 
-  const bladeGeometry = React.useMemo(() => {
-    const shape = new THREE.Shape();
-    shape.moveTo(0, 0.28);
-    shape.bezierCurveTo(0.45, 0.65, 0.65, 1.15, 0.12, 1.48);
-    shape.bezierCurveTo(0.28, 1.05, 0.12, 0.68, -0.18, 0.35);
-    shape.closePath();
-
-    return new THREE.ExtrudeGeometry(shape, {
-      depth: 0.06,
-      bevelEnabled: true,
-      bevelSegments: 3,
-      steps: 1,
-      bevelSize: 0.015,
-      bevelThickness: 0.015,
-    });
-  }, []);
+  const angles = [0, (Math.PI * 2) / 3, (Math.PI * 4) / 3];
 
   useFrame((state, delta) => {
+    if (!isInViewport(containerRef.current!, state.camera, 3)) return;
+
     if (bladesGroupRef.current) {
       bladesGroupRef.current.rotation.z -= delta * 0.65;
     }
@@ -177,8 +259,6 @@ function ItachiMangekyo({ isDark }: { isDark: boolean }) {
     }
   });
 
-  const angles = [0, (Math.PI * 2) / 3, (Math.PI * 4) / 3];
-
   return (
     <Float speed={1.2} rotationIntensity={0.04} floatIntensity={0.2}>
       <group
@@ -197,8 +277,7 @@ function ItachiMangekyo({ isDark }: { isDark: boolean }) {
           />
         </mesh>
 
-        <mesh ref={outerRingRef}>
-          <torusGeometry args={[1.65, 0.035, 16, 100]} />
+        <mesh ref={outerRingRef} geometry={sharedGeometries.outerRingGeo!}>
           <meshStandardMaterial
             color={crimsonColor}
             emissive={crimsonColor}
@@ -207,8 +286,7 @@ function ItachiMangekyo({ isDark }: { isDark: boolean }) {
         </mesh>
 
         <group ref={bladesGroupRef}>
-          <mesh>
-            <torusGeometry args={[0.88, 0.045, 16, 80]} />
+          <mesh geometry={sharedGeometries.innerRingGeo!}>
             <meshStandardMaterial
               color={crimsonColor}
               emissive={crimsonColor}
@@ -227,7 +305,7 @@ function ItachiMangekyo({ isDark }: { isDark: boolean }) {
 
           {angles.map((angle, index) => (
             <group key={index} rotation={[0, 0, angle]}>
-              <mesh geometry={bladeGeometry} position={[0, 0, -0.02]}>
+              <mesh geometry={sharedGeometries.bladeGeometry!} position={[0, 0, -0.02]}>
                 <meshStandardMaterial
                   color={crimsonColor}
                   emissive={crimsonColor}
@@ -244,28 +322,21 @@ function ItachiMangekyo({ isDark }: { isDark: boolean }) {
   );
 }
 
-/* 2. SHARINGAN 3 TOMOES (Milieu) */
 function ThreeTomoeSharingan({ isDark }: { isDark: boolean }) {
+  initSharedAssets();
   const { viewport } = useThree();
   const groupRef = React.useRef<THREE.Group>(null);
   const crimsonColor = isDark ? '#EF4444' : '#DC2626';
   const isMobile = viewport.width < 5.5;
 
-  const tomoeGeometry = React.useMemo(() => {
-    const shape = new THREE.Shape();
-    shape.absarc(0, 0, 0.14, 0, Math.PI * 1.4, false);
-    shape.bezierCurveTo(-0.22, -0.15, -0.12, -0.35, 0.04, -0.32);
-    shape.bezierCurveTo(-0.04, -0.22, -0.02, -0.12, 0.14, 0);
-    return new THREE.ExtrudeGeometry(shape, { depth: 0.04, bevelEnabled: false });
-  }, []);
+  const angles = [0, (Math.PI * 2) / 3, (Math.PI * 4) / 3];
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
+    if (!isInViewport(groupRef.current!, state.camera, 3)) return;
     if (groupRef.current) {
       groupRef.current.rotation.z += delta * 0.8;
     }
   });
-
-  const angles = [0, (Math.PI * 2) / 3, (Math.PI * 4) / 3];
 
   return (
     <group
@@ -273,25 +344,22 @@ function ThreeTomoeSharingan({ isDark }: { isDark: boolean }) {
       position={[isMobile ? 0.4 : 1.2, isMobile ? 0.8 : -0.1, -4.5]}
       scale={isMobile ? 0.7 : 1}
     >
-      <mesh>
-        <torusGeometry args={[1.55, 0.03, 16, 100]} />
+      <mesh geometry={sharedGeometries.threeTomoeOuterRing!}>
         <meshStandardMaterial
           color={crimsonColor}
           emissive={crimsonColor}
           emissiveIntensity={isDark ? 0.85 : 0.4}
         />
       </mesh>
-      <mesh>
-        <torusGeometry args={[0.85, 0.015, 12, 80]} />
+      <mesh geometry={sharedGeometries.threeTomoeInnerRing!}>
         <meshBasicMaterial color={crimsonColor} transparent opacity={0.6} />
       </mesh>
-      <mesh>
-        <circleGeometry args={[0.24, 32]} />
+      <mesh geometry={sharedGeometries.threeTomoePupil!}>
         <meshBasicMaterial color="#09090B" />
       </mesh>
       {angles.map((angle, i) => (
         <group key={i} rotation={[0, 0, angle]}>
-          <mesh geometry={tomoeGeometry} position={[0, 0.85, 0]}>
+          <mesh geometry={sharedGeometries.tomoeGeometry!} position={[0, 0.85, 0]}>
             <meshStandardMaterial
               color={crimsonColor}
               emissive={crimsonColor}
@@ -304,22 +372,19 @@ function ThreeTomoeSharingan({ isDark }: { isDark: boolean }) {
   );
 }
 
-/* 3. MANGEKYŌ ÉTERNEL DE SASUKE (Fond) - RESTAURÉ */
 function SasukeMangekyo({ isDark }: { isDark: boolean }) {
+  initSharedAssets();
   const { viewport } = useThree();
-  const groupRef = React.useRef<THREE.Group>(null);
   const crimsonColor = isDark ? '#EF4444' : '#DC2626';
   const isMobile = viewport.width < 5.5;
   const angles = [0, (Math.PI * 2) / 3, (Math.PI * 4) / 3];
 
   return (
     <group
-      ref={groupRef}
       position={[isMobile ? 0.65 : 2.4, isMobile ? 0.9 : -0.3, -9.8]}
       scale={isMobile ? 0.7 : 1}
     >
-      <mesh>
-        <torusGeometry args={[1.7, 0.035, 16, 100]} />
+      <mesh geometry={sharedGeometries.sasukeOuterRing!}>
         <meshStandardMaterial
           color={crimsonColor}
           emissive={crimsonColor}
@@ -329,8 +394,7 @@ function SasukeMangekyo({ isDark }: { isDark: boolean }) {
 
       {angles.map((angle, i) => (
         <group key={i} rotation={[0, 0, angle]}>
-          <mesh scale={[0.42, 1.45, 1]}>
-            <torusGeometry args={[1.05, 0.035, 12, 80]} />
+          <mesh scale={[0.42, 1.45, 1]} geometry={sharedGeometries.sasukeBladeRing!}>
             <meshStandardMaterial
               color={crimsonColor}
               emissive={crimsonColor}
@@ -340,8 +404,7 @@ function SasukeMangekyo({ isDark }: { isDark: boolean }) {
         </group>
       ))}
 
-      <mesh>
-        <circleGeometry args={[0.22, 32]} />
+      <mesh geometry={sharedGeometries.sasukePupil!}>
         <meshBasicMaterial color="#09090B" />
       </mesh>
     </group>
@@ -354,15 +417,16 @@ export default function NocturneScene() {
   const bgColor = isDark ? '#09090B' : '#F8FAFC';
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
 
-  // Réduire les sparkles sur mobile seulement
-  const sparklesCount = isMobile ? 35 : 85;
+  // Reduced sparkles count + DPR cap
+  const sparklesCount = isMobile ? 20 : 45;
+  const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio, 1.25);
 
   return (
     <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
       <Canvas
-        dpr={isMobile ? [1, 1.2] : [1, 1.5]}
-        camera={{ position: new Array(0, 0, 6.2) as [number, number, number], fov: 45 }}
-        gl={{ antialias: !isMobile, powerPreference: 'high-performance', preserveDrawingBuffer: false }}
+        dpr={dpr}
+        camera={{ position: [0, 0, 6.2], fov: 45 }}
+        gl={{ antialias: !isMobile, powerPreference: 'high-performance', preserveDrawingBuffer: false, alpha: true }}
       >
         <color attach="background" args={[bgColor]} />
         <fog attach="fog" args={[bgColor, 4, 15]} />

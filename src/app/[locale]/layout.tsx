@@ -8,6 +8,7 @@ import { StickyHeader } from '@/components/layout/sticky-header';
 import { Footer } from '@/components/layout/footer';
 import { Providers } from '@/app/providers';
 import { geistSans, geistMono } from '@/lib/fonts';
+import { SceneWrapper } from '@/components/3d/scene-wrapper';
 import '../globals.css';
 
 export const metadata: Metadata = {
@@ -45,6 +46,11 @@ export default async function LocaleLayout({
                 <StickyHeader locale={locale as 'fr' | 'en'} />
                 <main className="flex-1">{children}</main>
                 <Footer />
+                
+                {/* 3D Background - Fixed height wrapper prevents CLS */}
+                <div className="pointer-events-none fixed inset-0 z-0 h-screen w-screen" aria-hidden="true">
+                  <SceneWrapper />
+                </div>
               </div>
             </NextIntlClientProvider>
           </ThemeProvider>

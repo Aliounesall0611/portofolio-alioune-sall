@@ -2,7 +2,6 @@ import { getTranslations, getLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { ArrowRight, FileText, Mail, GraduationCap, BookOpen, Server, Users, CheckCircle2, ArrowUpRight, ExternalLink, Layers, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { SceneWrapper } from '@/components/3d/scene-wrapper';
 import { SkillsCarousel, CertificationsCarousel, DBSkillCategory, DBCertification } from '@/components/skills/skills-certs-carousel';
 import { PROJECTS, SKILL_CATEGORIES, EDUCATION_TIMELINE } from '@/data/portfolio-data';
 import { DynamicCarousels } from '@/components/home/dynamic-carousels';
@@ -80,9 +79,6 @@ export default async function HomePage() {
 
   return (
     <div className="relative">
-      {/* 3D Scene en arrière-plan (différé) */}
-      <SceneWrapper />
-
       {/* 1. SECTION HERO avec KPIs */}
       <section id="hero-section" className="relative z-10 flex min-h-[calc(100vh-4rem)] items-center">
         <div className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
