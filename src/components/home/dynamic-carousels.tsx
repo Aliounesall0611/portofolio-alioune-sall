@@ -14,26 +14,45 @@ export const BlogPostsCarousel = dynamic(() => import('@/components/blog/blog-po
 });
 
 export interface DynamicCarouselsProps {
+  projects: Project[];
   blogPosts: BlogPost[];
   locale: 'fr' | 'en';
 }
 
-export function DynamicCarousels({ blogPosts, locale }: DynamicCarouselsProps) {
-  if (blogPosts.length === 0) return null;
-
+export function DynamicCarousels({ projects, blogPosts, locale }: DynamicCarouselsProps) {
   return (
-    <section className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-      <div className="mb-6 flex items-end justify-between">
-        <div>
-          <p className="font-mono text-xs text-primary uppercase tracking-wider">
-            04 // Publications
-          </p>
-          <h2 className="mt-1 text-3xl font-bold tracking-tight">
-            {locale === 'fr' ? 'Derniers Articles' : 'Latest Articles'}
-          </h2>
-        </div>
-      </div>
-      <BlogPostsCarousel posts={blogPosts} locale={locale} />
-    </section>
+    <>
+      {projects.length > 0 && (
+        <section className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+          <div className="mb-6 flex items-end justify-between">
+            <div>
+              <p className="font-mono text-xs text-primary uppercase tracking-wider">
+                03 // Architecture
+              </p>
+              <h2 className="mt-1 text-3xl font-bold tracking-tight">
+                {locale === 'fr' ? 'Tous les Projets' : 'All Projects'}
+              </h2>
+            </div>
+          </div>
+          <ProjectsCarousel projects={projects} locale={locale} />
+        </section>
+      )}
+
+      {blogPosts.length > 0 && (
+        <section className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+          <div className="mb-6 flex items-end justify-between">
+            <div>
+              <p className="font-mono text-xs text-primary uppercase tracking-wider">
+                04 // Publications
+              </p>
+              <h2 className="mt-1 text-3xl font-bold tracking-tight">
+                {locale === 'fr' ? 'Derniers Articles' : 'Latest Articles'}
+              </h2>
+            </div>
+          </div>
+          <BlogPostsCarousel posts={blogPosts} locale={locale} />
+        </section>
+      )}
+    </>
   );
 }

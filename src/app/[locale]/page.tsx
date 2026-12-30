@@ -298,8 +298,8 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 5. CARROUSEL ARTICLES DE BLOG */}
-      <DynamicCarousels blogPosts={blogPosts} locale={locale} />
+      {/* 5. CARROUSEL TOUS LES PROJETS + ARTICLES BLOG */}
+      <DynamicCarousels projects={projects} blogPosts={blogPosts} locale={locale} />
 
       {/* 6. PARCOURS & CONTACT FINAL */}
       <section className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
