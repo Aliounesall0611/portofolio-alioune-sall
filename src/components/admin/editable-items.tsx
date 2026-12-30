@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ExternalLink,
   Pencil,
+  Trash2,
   X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -17,7 +18,7 @@ import {
   updateCertificationAction,
   deleteCertificationAction,
 } from '@/server/admin-actions';
-import { Trash2 } from 'lucide-react';
+import { useAction } from '@/hooks/use-action';
 
 export interface AdminProjectItem {
   id: string;
@@ -39,13 +40,22 @@ export function EditableProjectCard({ proj }: { proj: AdminProjectItem }) {
   const [editing, setEditing] = React.useState(false);
   const hasEn = Boolean(proj.titleEn && proj.subtitleEn);
 
+  const { execute: executeUpdate, isPending: isUpdating } = useAction({
+    action: updateProjectAction,
+    mode: 'inline',
+  });
+
+  const handleUpdate = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    await executeUpdate(formData);
+    setEditing(false);
+  };
+
   if (editing) {
     return (
       <form
-        action={async (fd) => {
-          await updateProjectAction(fd);
-          setEditing(false);
-        }}
+        onSubmit={handleUpdate}
         className="space-y-3 rounded-2xl border border-primary/60 bg-card p-5 shadow-lg shadow-primary/10"
       >
         <input type="hidden" name="id" value={proj.id} />
@@ -155,7 +165,7 @@ export function EditableProjectCard({ proj }: { proj: AdminProjectItem }) {
           <Button type="button" variant="outline" size="sm" onClick={() => setEditing(false)}>
             Annuler
           </Button>
-          <Button type="submit" size="sm" className="gap-1.5">
+          <Button type="submit" size="sm" className="gap-1.5" isLoading={isUpdating} loadingText="Enregistrement…">
             <Check className="h-4 w-4" />
             Enregistrer les modifications
           </Button>
@@ -235,13 +245,22 @@ export interface AdminCertificationItem {
 export function EditableCertificationCard({ cert }: { cert: AdminCertificationItem }) {
   const [editing, setEditing] = React.useState(false);
 
+  const { execute: executeUpdate, isPending: isUpdating } = useAction({
+    action: updateCertificationAction,
+    mode: 'inline',
+  });
+
+  const handleUpdate = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    await executeUpdate(formData);
+    setEditing(false);
+  };
+
   if (editing) {
     return (
       <form
-        action={async (fd) => {
-          await updateCertificationAction(fd);
-          setEditing(false);
-        }}
+        onSubmit={handleUpdate}
         className="space-y-2.5 rounded-xl border border-primary/60 bg-card p-3.5 text-xs"
       >
         <input type="hidden" name="id" value={cert.id} />
@@ -275,7 +294,7 @@ export function EditableCertificationCard({ cert }: { cert: AdminCertificationIt
             className="rounded-lg border border-input bg-background px-2.5 py-1.5 font-mono text-xs focus:border-primary focus:outline-none"
           />
         </div>
-                <input
+        <input
           name="verifyUrl"
           defaultValue={cert.verifyUrl || ''}
           placeholder="URL de vérification"
@@ -286,7 +305,7 @@ export function EditableCertificationCard({ cert }: { cert: AdminCertificationIt
           <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(false)}>
             Annuler
           </Button>
-          <Button type="submit" size="sm" className="gap-1">
+          <Button type="submit" size="sm" className="gap-1" isLoading={isUpdating} loadingText="Enregistrement…">
             <Check className="h-3.5 w-3.5" />
             Enregistrer
           </Button>
@@ -332,4 +351,3 @@ export function EditableCertificationCard({ cert }: { cert: AdminCertificationIt
     </div>
   );
 }
-

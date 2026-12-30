@@ -1,13 +1,29 @@
 'use client';
 
 import * as React from 'react';
-import { useActionState } from 'react';
 import { Lock, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { loginAdminAction } from '@/server/admin-actions';
+import { useAction } from '@/hooks/use-action';
+import { LoadingOverlay } from '@/components/ui/loading-overlay';
+
+const loginActionWrapper = async (formData: FormData) => {
+  return loginAdminAction(null, formData);
+};
 
 export default function AdminLoginPage() {
-  const [state, formAction, isPending] = useActionState(loginAdminAction, null);
+  const { execute, isPending, error, overlayOpen, loadingMessage } = useAction({
+    action: loginActionWrapper,
+    mode: 'overlay',
+    loadingMessage: 'Connexion en cours…',
+    redirectTo: '/admin',
+  });
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    await execute(formData);
+  };
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
@@ -22,13 +38,13 @@ export default function AdminLoginPage() {
           </p>
         </div>
 
-        {state?.error && (
+        {error && (
           <div className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-2.5 text-sm text-destructive">
-            {state.error}
+            {error.message}
           </div>
         )}
 
-        <form action={formAction} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
             <label className="text-sm font-medium">Adresse e-mail</label>
             <input
@@ -50,12 +66,13 @@ export default function AdminLoginPage() {
             />
           </div>
 
-          <Button type="submit" className="w-full gap-2" disabled={isPending}>
+          <Button type="submit" className="w-full gap-2" isLoading={isPending} loadingText="Vérification…">
             <Lock className="h-4 w-4" />
-            {isPending ? 'Vérification...' : 'Se connecter'}
+            Se connecter
           </Button>
         </form>
       </div>
+      <LoadingOverlay isOpen={overlayOpen} message={loadingMessage} />
     </div>
   );
 }

@@ -5,21 +5,22 @@ import { useLocale } from 'next-intl';
 import { Send, CheckCircle2, Mail, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { submitContactMessageAction } from '@/server/admin-actions';
+import { useAction } from '@/hooks/use-action';
 
 export default function ContactPage() {
   const locale = useLocale() as 'fr' | 'en';
   const [submitted, setSubmitted] = React.useState(false);
-  const [isSending, setIsSending] = React.useState(false);
+
+  const { execute, isPending } = useAction({
+    action: submitContactMessageAction,
+    mode: 'toast',
+    onSuccess: () => setSubmitted(true),
+  });
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setIsSending(true);
     const formData = new FormData(e.currentTarget);
-    const res = await submitContactMessageAction(formData);
-    setIsSending(false);
-    if (res.ok) {
-      setSubmitted(true);
-    }
+    await execute(formData);
   };
 
   return (
@@ -122,11 +123,14 @@ export default function ContactPage() {
                 />
               </div>
 
-              <Button type="submit" className="gap-2" disabled={isSending}>
+              <Button
+                type="submit"
+                className="gap-2"
+                isLoading={isPending}
+                loadingText={locale === 'fr' ? 'Envoi en cours...' : 'Sending...'}
+              >
                 <Send className="h-4 w-4" />
-                {isSending
-                  ? locale === 'fr' ? 'Envoi en cours...' : 'Sending...'
-                  : locale === 'fr' ? 'Envoyer le message' : 'Send message'}
+                {locale === 'fr' ? 'Envoyer le message' : 'Send message'}
               </Button>
             </form>
           )}

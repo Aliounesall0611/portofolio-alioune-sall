@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { updateBlogPostAction, deleteBlogPostAction } from '@/server/admin-actions';
+import { useAction } from '@/hooks/use-action';
 
 export interface AdminBlogItem {
   id: string;
@@ -31,13 +32,22 @@ export function EditableBlogCard({ post }: { post: AdminBlogItem }) {
   const [editing, setEditing] = React.useState(false);
   const hasEn = Boolean(post.titleEn && post.contentEn);
 
+  const { execute: executeUpdate, isPending: isUpdating } = useAction({
+    action: updateBlogPostAction,
+    mode: 'inline',
+  });
+
+  const handleUpdate = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    await executeUpdate(formData);
+    setEditing(false);
+  };
+
   if (editing) {
     return (
       <form
-        action={async (fd) => {
-          await updateBlogPostAction(fd);
-          setEditing(false);
-        }}
+        onSubmit={handleUpdate}
         className="space-y-3 rounded-2xl border border-primary/60 bg-card p-5 shadow-lg shadow-primary/10"
       >
         <input type="hidden" name="id" value={post.id} />
@@ -116,7 +126,7 @@ export function EditableBlogCard({ post }: { post: AdminBlogItem }) {
           <Button type="button" variant="outline" size="sm" onClick={() => setEditing(false)}>
             Annuler
           </Button>
-          <Button type="submit" size="sm" className="gap-1.5">
+          <Button type="submit" size="sm" className="gap-1.5" isLoading={isUpdating} loadingText="Enregistrement…">
             <Check className="h-4 w-4" />
             Enregistrer
           </Button>

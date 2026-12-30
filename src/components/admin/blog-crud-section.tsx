@@ -1,9 +1,24 @@
+'use client';
+
 import { BookOpen, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { createBlogPostAction } from '@/server/admin-actions';
 import { EditableBlogCard, AdminBlogItem } from '@/components/admin/editable-blog-card';
+import { useAction } from '@/hooks/use-action';
 
 export function BlogCrudSection({ posts }: { posts: AdminBlogItem[] }) {
+  const { execute: executeCreate, isPending: isCreating } = useAction({
+    action: createBlogPostAction,
+    mode: 'toast',
+  });
+
+  const handleCreate = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    await executeCreate(formData);
+    e.currentTarget.reset();
+  };
+
   return (
     <section id="blog" className="grid gap-8 lg:grid-cols-12">
       {/* CRÉATION (Create) */}
@@ -14,17 +29,17 @@ export function BlogCrudSection({ posts }: { posts: AdminBlogItem[] }) {
           </div>
           <div>
             <h2 className="text-lg font-bold">Nouvel Article de Blog</h2>
-            <p className="text-xs text-muted-foreground">
-              Publication directe dans l’espace Veille & Notes
-            </p>
+              <p className="text-xs text-muted-foreground">
+                Publication directe dans l&apos;espace Veille & Notes
+              </p>
           </div>
         </div>
 
-        <form action={createBlogPostAction} className="space-y-3">
+        <form onSubmit={handleCreate} className="space-y-3">
           <input
             name="titleFr"
             required
-            placeholder="Titre de l’article (FR) *"
+            placeholder="Titre de l'article (FR) *"
             className="w-full rounded-lg border border-input bg-background px-3.5 py-2 text-sm focus:border-primary focus:outline-none"
           />
           <input
@@ -37,7 +52,7 @@ export function BlogCrudSection({ posts }: { posts: AdminBlogItem[] }) {
             name="contentFr"
             required
             rows={5}
-            placeholder="Contenu complet de l’article (FR) *"
+            placeholder="Contenu complet de l'article (FR) *"
             className="w-full rounded-lg border border-input bg-background px-3.5 py-2 text-sm focus:border-primary focus:outline-none"
           />
 
@@ -73,8 +88,10 @@ export function BlogCrudSection({ posts }: { posts: AdminBlogItem[] }) {
           <Button
             type="submit"
             className="w-full shadow-md shadow-primary/20 transition-all hover:shadow-lg hover:shadow-primary/30"
+            isLoading={isCreating}
+            loadingText="Publication…"
           >
-            Publier l’article
+            Publier l&apos;article
           </Button>
         </form>
       </div>

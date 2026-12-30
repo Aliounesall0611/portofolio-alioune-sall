@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Bell, CheckCheck, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { markAllMessagesReadAction } from '@/server/admin-actions';
+import { useAction } from '@/hooks/use-action';
 
 export interface NotificationMessage {
   id: string;
@@ -22,6 +23,16 @@ export function NotificationBell({
   unreadCount: number;
 }) {
   const [open, setOpen] = React.useState(false);
+
+  const { execute, isPending } = useAction({
+    action: markAllMessagesReadAction,
+    mode: 'toast',
+  });
+
+  const handleMarkAllRead = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    await execute(new FormData());
+  };
 
   return (
     <div className="relative">
@@ -48,14 +59,18 @@ export function NotificationBell({
               Notifications ({unreadCount} non {unreadCount > 1 ? 'lus' : 'lu'})
             </span>
             {unreadCount > 0 && (
-              <form action={markAllMessagesReadAction}>
-                <button
+              <form onSubmit={handleMarkAllRead}>
+                <Button
                   type="submit"
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
+                  variant="ghost"
+                  size="xs"
+                  className="gap-1 text-[11px] font-medium text-primary"
+                  isLoading={isPending}
+                  loadingText="Marquage…"
                 >
                   <CheckCheck className="h-3 w-3" />
                   Tout marquer lu
-                </button>
+                </Button>
               </form>
             )}
           </div>

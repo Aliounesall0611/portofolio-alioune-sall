@@ -20,6 +20,7 @@
     "bcryptjs": "^3.0.3",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "framer-motion": "^15.0.3",
     "gsap": "^3.15.1",
     "jose": "^6.3.1",
     "lucide-react": "^1.89.0",
@@ -31,6 +32,7 @@
     "react-dom": "19.3.1",
     "resend": "^6.44.0",
     "shadcn": "^4.24.1",
+    "sonner": "^2.0.8",
     "three": "^0.187.0",
     "zod": "^4.6.7"
   },
