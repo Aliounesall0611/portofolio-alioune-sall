@@ -56,7 +56,11 @@ export async function loginAdminAction(prevState: { error?: string } | null, for
   if (!parsed.success) return { error: 'Identifiants invalides.' };
 
   // Rate limiting: max 5 attempts per 15 minutes per IP
-  const clientIp = formData.get('_clientIp') as string || 'unknown';
+  // Get IP from headers (set by Vercel/Next.js)
+  const headersList = await import('next/headers').then(m => m.headers());
+  const clientIp = headersList.get('x-forwarded-for')?.split(',')[0]?.trim() 
+    || headersList.get('x-real-ip') 
+    || 'unknown';
   const recentAttempts = await prisma.loginAttempt.count({
     where: {
       ip: clientIp,

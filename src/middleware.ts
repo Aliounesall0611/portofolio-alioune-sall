@@ -1,5 +1,5 @@
 import createMiddleware from 'next-intl/middleware';
-import { routing } from './src/i18n/routing';
+import { routing } from './i18n/routing';
 import { NextRequest, NextResponse } from 'next/server';
 import { jwtVerify } from 'jose';
 
@@ -21,9 +21,15 @@ function getSecretKey() {
 
 export default async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+  console.log('[MIDDLEWARE] pathname:', pathname);
 
-  // Protect /admin/* routes (except /admin/login)
-  if (pathname.startsWith('/admin') && !pathname.startsWith('/admin/login')) {
+  // Protect /admin/* routes (except /admin/login) - handle locale prefix
+  // Pathname includes locale prefix (e.g., /fr/admin/login), so check for /admin/ anywhere
+  const isAdminPath = pathname.includes('/admin/') || pathname === '/admin';
+  const isLoginPath = pathname.includes('/admin/login');
+  console.log('[MIDDLEWARE] isAdminPath:', isAdminPath, 'isLoginPath:', isLoginPath);
+  
+  if (isAdminPath && !isLoginPath) {
     const cookieHeader = request.headers.get('cookie') || '';
     const token = cookieHeader
       .split(';')
