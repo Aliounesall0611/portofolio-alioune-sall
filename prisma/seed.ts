@@ -39,7 +39,9 @@ async function main() {
   for (const proj of PROJECTS) {
     await prisma.project.upsert({
       where: { slug: proj.slug },
-      update: {},
+      update: {
+        imageUrl: proj.imageUrl,
+      },
       create: {
         slug: proj.slug,
         featured: proj.featured,
@@ -48,6 +50,7 @@ async function main() {
         stack: proj.stack,
         githubUrl: proj.githubUrl,
         demoUrl: proj.demoUrl,
+        imageUrl: proj.imageUrl,
         titleFr: proj.fr.title,
         subtitleFr: proj.fr.subtitle,
         problemFr: proj.fr.problem,

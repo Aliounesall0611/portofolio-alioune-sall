@@ -6,6 +6,7 @@ export interface ProjectItem {
   stack: string[];
   githubUrl?: string;
   demoUrl?: string;
+  imageUrl?: string;
   fr: {
     title: string;
     subtitle: string;
@@ -30,6 +31,7 @@ export const PROJECTS: ProjectItem[] = [
     year: '2025',
     stack: ['Next.js', 'TypeScript', 'PostgreSQL', 'Prisma', 'Tailwind CSS'],
     githubUrl: 'https://github.com',
+    imageUrl: '/Yonemako.png',
     fr: {
       title: 'Yonemako',
       subtitle: 'Plateforme numérique de mise en relation et de gestion de services',
@@ -60,6 +62,7 @@ export const PROJECTS: ProjectItem[] = [
     year: '2025',
     stack: ['React', 'Node.js', 'Express', 'MySQL', 'API Cartographie'],
     githubUrl: 'https://github.com',
+    imageUrl: '/Ambulance.png',
     fr: {
       title: 'Alerte Ambulance',
       subtitle: 'Système d’alerte et de coordination des urgences médicales',
@@ -90,6 +93,7 @@ export const PROJECTS: ProjectItem[] = [
     year: '2024',
     stack: ['Laravel', 'PHP', 'MySQL', 'JavaScript', 'Bootstrap'],
     githubUrl: 'https://github.com',
+    imageUrl: '/Kay-Niam-Food.png',
     fr: {
       title: 'Kay Niam Food',
       subtitle: 'Application de commande et gestion de restauration',
