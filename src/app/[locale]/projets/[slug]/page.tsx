@@ -90,14 +90,14 @@ export default async function ProjectDetailPage({
 
       {/* Bannière visuelle du projet si renseignée */}
       {project.imageUrl && (
-        <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-card shadow-lg relative aspect-video max-h-[50vh] w-full">
+        <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-card shadow-lg relative w-full max-h-[60vh] sm:max-h-[50vh] lg:max-h-[45vh] aspect-[4/3] sm:aspect-video">
           <Image
             src={project.imageUrl}
             alt={title}
             fill
             priority
             className="object-cover"
-            sizes="(max-width: 768px) 100vw, 50vw"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           />
         </div>
       )}

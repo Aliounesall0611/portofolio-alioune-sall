@@ -17,6 +17,13 @@ export default function ContactPage() {
     onSuccess: () => setSubmitted(true),
   });
 
+  React.useEffect(() => {
+    const timestampInput = document.getElementById('form-timestamp') as HTMLInputElement;
+    if (timestampInput) {
+      timestampInput.value = Date.now().toString();
+    }
+  }, []);
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
@@ -74,6 +81,11 @@ export default function ContactPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
+              {/* Honeypot invisible pour détecter les bots */}
+              <input type="hidden" name="website" value="" tabIndex={-1} autoComplete="off" />
+              {/* Timestamp anti-bot : soumission < 3s = suspect */}
+              <input type="hidden" name="timestamp" id="form-timestamp" value="" />
+
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <label htmlFor="name" className="text-sm font-medium">
@@ -84,6 +96,7 @@ export default function ContactPage() {
                     name="name"
                     type="text"
                     required
+                    maxLength={80}
                     className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none"
                   />
                 </div>
@@ -108,6 +121,7 @@ export default function ContactPage() {
                   name="subject"
                   type="text"
                   required
+                  maxLength={120}
                   className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none"
                 />
               </div>
@@ -119,6 +133,7 @@ export default function ContactPage() {
                   name="message"
                   rows={5}
                   required
+                  maxLength={5000}
                   className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none"
                 />
               </div>

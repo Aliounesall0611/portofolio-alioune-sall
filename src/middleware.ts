@@ -19,15 +19,37 @@ function getSecretKey() {
   return new TextEncoder().encode(secret);
 }
 
+function getClientIp(request: NextRequest): string {
+  return request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() 
+    || request.headers.get('x-real-ip') 
+    || 'unknown';
+}
+
+function logSecurityEvent(event: string, details: Record<string, unknown>, request: NextRequest) {
+  const ip = getClientIp(request);
+  const userAgent = request.headers.get('user-agent') || 'unknown';
+  const timestamp = new Date().toISOString();
+  
+  // Structured log for security monitoring (can be sent to external service)
+  console.warn(JSON.stringify({
+    level: 'SECURITY',
+    event,
+    timestamp,
+    ip,
+    userAgent,
+    path: request.nextUrl.pathname,
+    method: request.method,
+    ...details,
+  }));
+}
+
 export default async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
-  console.log('[MIDDLEWARE] pathname:', pathname);
 
   // Protect /admin/* routes (except /admin/login) - handle locale prefix
   // Pathname includes locale prefix (e.g., /fr/admin/login), so check for /admin/ anywhere
   const isAdminPath = pathname.includes('/admin/') || pathname === '/admin';
   const isLoginPath = pathname.includes('/admin/login');
-  console.log('[MIDDLEWARE] isAdminPath:', isAdminPath, 'isLoginPath:', isLoginPath);
   
   if (isAdminPath && !isLoginPath) {
     const cookieHeader = request.headers.get('cookie') || '';
@@ -38,6 +60,7 @@ export default async function middleware(request: NextRequest) {
       ?.split('=')[1];
 
     if (!token) {
+      logSecurityEvent('ADMIN_AUTH_MISSING_TOKEN', { reason: 'no_token_cookie' }, request);
       const loginUrl = new URL('/admin/login', request.url);
       loginUrl.searchParams.set('redirect', pathname);
       return NextResponse.redirect(loginUrl);
@@ -46,11 +69,19 @@ export default async function middleware(request: NextRequest) {
     // Verify JWT server-side
     try {
       await jwtVerify(token, getSecretKey());
-    } catch {
+    } catch (err) {
+      logSecurityEvent('ADMIN_AUTH_INVALID_TOKEN', { reason: err instanceof Error ? err.message : 'invalid_jwt' }, request);
       const loginUrl = new URL('/admin/login', request.url);
       loginUrl.searchParams.set('redirect', pathname);
       return NextResponse.redirect(loginUrl);
     }
+  }
+
+  // Detect suspicious patterns on all routes
+  const userAgent = request.headers.get('user-agent') || '';
+  const isBotUA = /^(curl|wget|python|go-http|java|php|node|axios|fetch|bot|crawler|spider|scraper)/i.test(userAgent);
+  if (isBotUA && !/mozilla|webkit|chrome|safari|firefox|edge/i.test(userAgent)) {
+    logSecurityEvent('SUSPICIOUS_UA_DETECTED', { userAgent }, request);
   }
 
   return intlMiddleware(request);

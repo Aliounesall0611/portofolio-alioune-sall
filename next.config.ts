@@ -41,6 +41,10 @@ const nextConfig: NextConfig = {
       'gsap',
       'sonner',
     ],
+    // Limit body parser for Server Actions (anti-DoS)
+    serverActions: {
+      bodySizeLimit: '1mb',
+    },
   },
 
   // Headers for caching
@@ -52,6 +56,7 @@ const nextConfig: NextConfig = {
       "img-src 'self' data: https:",
       "font-src 'self' data:",
       "connect-src 'self' https:",
+      "frame-src 'self' https://challenges.cloudflare.com",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
@@ -66,6 +71,7 @@ const nextConfig: NextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Content-Security-Policy', value: csp },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+          { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains; preload' },
         ],
       },
       // Static assets - long term caching

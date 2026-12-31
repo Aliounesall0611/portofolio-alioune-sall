@@ -12,7 +12,7 @@ import {
   EditableProjectCard,
   EditableCertificationCard,
 } from '@/components/admin/editable-items';
-import { getAdminDashboardData } from '@/lib/data-access';
+import { getAdminDashboardData } from '@/lib/data-access-server';
 import {
   CreateProjectForm,
   CreateSkillForm,

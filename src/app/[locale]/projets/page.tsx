@@ -1,16 +1,15 @@
 import { getTranslations, getLocale } from 'next-intl/server';
-import { prisma } from '@/lib/prisma';
+import { getPublishedProjects } from '@/lib/data-access-server';
 import { ProjectsCarousel } from '@/components/projects/projects-carousel';
+import ProjectsListClient from './projects-list-client';
 import { FolderGit2 } from 'lucide-react';
 
-export const revalidate = 60; // ISR - revalidate every 60 seconds
+export const revalidate = 60;
 
 export default async function ProjectsPage() {
   const locale = (await getLocale()) as 'fr' | 'en';
   const t = await getTranslations('Projects');
-  const projects = await prisma.project.findMany({
-    orderBy: { createdAt: 'desc' },
-  });
+  const projects = await getPublishedProjects();
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
@@ -28,6 +27,13 @@ export default async function ProjectsPage() {
       </div>
 
       <ProjectsCarousel projects={projects} locale={locale} />
+
+      <section className="mt-16" aria-labelledby="all-projects-heading">
+        <h2 id="all-projects-heading" className="sr-only">
+          {t('allProjects')}
+        </h2>
+        <ProjectsListClient initialProjects={projects} locale={locale} />
+      </section>
     </div>
   );
 }

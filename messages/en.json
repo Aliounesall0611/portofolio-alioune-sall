@@ -39,6 +39,10 @@
       "uptime": "Uptime",
       "openSourceProjects": "Open-source projects"
     },
+    "projects": {
+      "completed": "Completed",
+      "inProgress": "In Progress"
+    },
     "socialProof": {
       "githubStars": "GitHub stars",
       "contributors": "Contributors",

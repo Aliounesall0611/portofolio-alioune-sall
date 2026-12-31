@@ -113,14 +113,14 @@ export const getCertifications = unstable_cache(
 );
 
 /**
- * Get published blog posts
+ * Get published blog posts (first page)
  */
 export const getPublishedBlogPosts = unstable_cache(
   async (limit?: number) => {
     return prisma.blogPost.findMany({
       where: { published: true },
       orderBy: { createdAt: 'desc' },
-      take: limit,
+      take: limit ?? 10,
       select: {
         id: true,
         slug: true,
@@ -128,8 +128,6 @@ export const getPublishedBlogPosts = unstable_cache(
         titleEn: true,
         excerptFr: true,
         excerptEn: true,
-        contentFr: true,
-        contentEn: true,
         tags: true,
         createdAt: true,
       },
