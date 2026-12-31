@@ -27,7 +27,7 @@
   },
   "Footer": {
     "rights": "Tous droits réservés.",
-    "location": "Bambey / Dakar, Sénégal",
+    "location": "Bambey, Diourbel, Sénégal",
     "builtWith": "Conçu avec Next.js, TypeScript & Three.js"
   }
 }
