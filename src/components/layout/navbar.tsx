@@ -30,7 +30,7 @@ export function Navbar() {
   ];
 
   return (
-    <header className={`sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md transition-shadow duration-200 ${
+    <header className={`fixed top-0 left-0 right-0 z-50 w-full border-b bg-background/80 backdrop-blur-md transition-shadow duration-200 ${
       scrolled ? 'shadow-md border-border/50' : 'border-border/80'
     }`}>
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
