@@ -11,11 +11,12 @@ async function main() {
 
   await prisma.adminUser.upsert({
     where: { email: adminEmail },
-    update: {},
+    update: { profileImageUrl: '/profil.jpg' },
     create: {
       email: adminEmail,
       name: 'Alioune Sall',
       passwordHash,
+      profileImageUrl: '/profil.jpg',
     },
   });
 

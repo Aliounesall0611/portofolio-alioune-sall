@@ -2,9 +2,13 @@ import { getLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { User, MapPin, GraduationCap, Code2, FileText, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { prisma } from '@/lib/prisma';
 
 export default async function AboutPage() {
   const locale = (await getLocale()) as 'fr' | 'en';
+  const admin = await prisma.adminUser.findFirst();
+
+  const profileImage = admin?.profileImageUrl || '/profil.jpg';
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
@@ -28,7 +32,7 @@ export default async function AboutPage() {
             <div className="absolute -inset-1 rounded-2xl bg-gradient-to-tr from-primary/60 via-emerald-400/20 to-primary/40 blur-sm" />
             <div className="relative h-56 w-56 overflow-hidden rounded-2xl border-2 border-primary/40 bg-zinc-900">
               <img
-                src="/profil.jpg"
+                src={profileImage}
                 alt="Alioune Sall"
                 className="h-full w-full object-cover object-top"
               />

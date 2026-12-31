@@ -5,6 +5,7 @@ import { getAdminSession } from '@/lib/auth';
 import {
   logoutAdminAction,
   deleteSkillAction,
+  updateProfileImageAction,
 } from '@/server/admin-actions';
 import { NotificationBell } from '@/components/admin/notification-bell';
 import {
@@ -34,6 +35,7 @@ import {
   Layers,
   Menu,
   ChevronLeft,
+  User,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -44,6 +46,13 @@ export default async function AdminDashboardPage() {
   if (!session) {
     redirect('/admin/login');
   }
+
+  // Fetch admin user with profile image
+  const adminUser = await prisma.adminUser.findUnique({
+    where: { id: session.userId },
+    select: { profileImageUrl: true },
+  });
+  const profileImageUrl = adminUser?.profileImageUrl || '/profil.jpg';
 
   // Use cached data access for admin dashboard
   let projects: Awaited<ReturnType<typeof prisma.project.findMany>> = [];
@@ -237,6 +246,47 @@ export default async function AdminDashboardPage() {
                     <EditableCertificationCard key={cert.id} cert={cert} />
                   ))
                 )}
+              </div>
+            </div>
+          </section>
+
+          {/* 4b. PHOTO DE PROFIL (À propos) */}
+          <section className="rounded-2xl border border-border bg-card/80 p-6 shadow-sm space-y-4 transition-all duration-300 hover:border-primary/40 hover:shadow-md">
+            <div className="flex items-center justify-between">
+              <h2 className="flex items-center gap-2 text-lg font-bold">
+                <User className="h-5 w-5 text-primary" />
+                Photo de profil (Page À propos)
+              </h2>
+              <span className="font-mono text-xs text-muted-foreground">Admin</span>
+            </div>
+
+              <div className="flex items-center gap-6">
+              <div className="relative h-32 w-32 overflow-hidden rounded-2xl border-2 border-primary/40 bg-zinc-900 flex-shrink-0">
+                <img
+                  src={profileImageUrl}
+                  alt="Photo de profil actuelle"
+                  className="h-full w-full object-cover object-top"
+                />
+              </div>
+              <div className="flex-1 space-y-3">
+                <p className="text-sm text-muted-foreground">
+                  URL actuelle : <code className="font-mono text-xs bg-background px-2 py-1 rounded">{profileImageUrl}</code>
+                </p>
+                <form action={updateProfileImageAction} className="flex items-center gap-3">
+                  <input
+                    type="text"
+                    name="imageUrl"
+                    placeholder="/chemin/vers/image.jpg"
+                    defaultValue={profileImageUrl}
+                    className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none"
+                  />
+                  <Button type="submit" className="gap-2">
+                    Mettre à jour
+                  </Button>
+                </form>
+                <p className="text-xs text-muted-foreground">
+                  L'image doit être dans le dossier <code className="font-mono">public/</code> (ex: /profil.jpg, /mon-photo.png)
+                </p>
               </div>
             </div>
           </section>

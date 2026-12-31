@@ -389,3 +389,21 @@ export async function loadMoreProjectsAction(cursor: string) {
 
   return { items, nextCursor, hasMore };
 }
+
+export async function updateProfileImageAction(formData: FormData) {
+  const session = await requireAdmin();
+  const imageUrl = String(formData.get('imageUrl') || '').trim();
+
+  if (!imageUrl || !imageUrl.startsWith('/')) {
+    return;
+  }
+
+  await prisma.adminUser.update({
+    where: { id: session.userId },
+    data: { profileImageUrl: imageUrl },
+  });
+
+  revalidatePath('/fr/a-propos');
+  revalidatePath('/en/a-propos');
+  revalidatePath('/admin');
+}
