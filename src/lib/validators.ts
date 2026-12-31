@@ -6,6 +6,14 @@ export const urlSchema = z.string()
   .refine(url => !url.startsWith('data:'), { message: 'URL data: interdite' })
   .optional().nullable();
 
+export const imagePathOrUrlSchema = z.string()
+  .refine(
+    (val) => val.startsWith('/') || /^https?:\/\//i.test(val),
+    { message: 'Chemin local (/image.png) ou URL http(s) invalide' }
+  )
+  .optional()
+  .nullable();  
+
 export const projectSchema = z.object({
   id: z.string().optional(),
   titleFr: z.string().min(1).max(120),
@@ -17,7 +25,7 @@ export const projectSchema = z.object({
   status: z.enum(['completed', 'in-progress']).optional().default('completed'),
   githubUrl: urlSchema,
   demoUrl: urlSchema,
-  imageUrl: urlSchema,
+  imageUrl: imagePathOrUrlSchema,
   stack: z.array(z.string().max(30)).max(20),
 });
 
