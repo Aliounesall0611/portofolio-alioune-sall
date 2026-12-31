@@ -7,6 +7,7 @@ import { revalidatePath } from 'next/cache';
 import { Resend } from 'resend';
 import { prisma } from '@/lib/prisma';
 import { createAdminSession, destroyAdminSession, getAdminSession } from '@/lib/auth';
+import { getPublishedBlogPostsPaginated, getPublishedProjectsPaginated } from '@/lib/data-access-paginated';
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -351,4 +352,22 @@ export async function markAllMessagesReadAction() {
   await requireAdmin();
   await prisma.contactMessage.updateMany({ where: { read: false }, data: { read: true } });
   revalidatePath('/admin');
+}
+
+export async function loadMoreBlogPostsAction(cursor: string) {
+  const posts = await getPublishedBlogPostsPaginated(cursor, 10);
+  const hasMore = posts.length > 10;
+  const items = hasMore ? posts.slice(0, 10) : posts;
+  const nextCursor = hasMore ? items[items.length - 1].id : null;
+
+  return { items, nextCursor, hasMore };
+}
+
+export async function loadMoreProjectsAction(cursor: string) {
+  const projects = await getPublishedProjectsPaginated(cursor, 10);
+  const hasMore = projects.length > 10;
+  const items = hasMore ? projects.slice(0, 10) : projects;
+  const nextCursor = hasMore ? items[items.length - 1].id : null;
+
+  return { items, nextCursor, hasMore };
 }

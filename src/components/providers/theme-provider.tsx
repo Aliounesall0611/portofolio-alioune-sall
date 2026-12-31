@@ -8,12 +8,14 @@ interface ThemeContextValue {
   theme: Theme;
   resolvedTheme: 'light' | 'dark';
   setTheme: (theme: Theme) => void;
+  mounted: boolean;
 }
 
 const ThemeContext = React.createContext<ThemeContextValue>({
   theme: 'dark',
   resolvedTheme: 'dark',
   setTheme: () => {},
+  mounted: false,
 });
 
 export function ThemeProvider({
@@ -28,13 +30,16 @@ export function ThemeProvider({
 }) {
   const [theme, setThemeState] = React.useState<Theme>(defaultTheme);
   const [resolvedTheme, setResolvedTheme] = React.useState<'light' | 'dark'>('dark');
+  const [mounted, setMounted] = React.useState(false);
 
   React.useEffect(() => {
+    setMounted(true);
     const saved = localStorage.getItem('portfolio-theme') as Theme | null;
     if (saved) setThemeState(saved);
   }, []);
 
   React.useEffect(() => {
+    if (!mounted) return;
     const root = document.documentElement;
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
@@ -48,7 +53,7 @@ export function ThemeProvider({
     applyTheme();
     mediaQuery.addEventListener('change', applyTheme);
     return () => mediaQuery.removeEventListener('change', applyTheme);
-  }, [theme]);
+  }, [theme, mounted]);
 
   const setTheme = React.useCallback((newTheme: Theme) => {
     setThemeState(newTheme);
@@ -56,7 +61,7 @@ export function ThemeProvider({
   }, []);
 
   return (
-    <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme }}>
+    <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme, mounted }}>
       {children}
     </ThemeContext.Provider>
   );
