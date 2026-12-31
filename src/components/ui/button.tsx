@@ -19,6 +19,7 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
+        loading: "bg-primary/80 text-primary-foreground cursor-wait [&_svg]:animate-spin",
       },
       size: {
         default:
@@ -69,14 +70,12 @@ function Button({
       data-size={size}
       className={cn(buttonVariants({ variant, size, className }))}
       disabled={disabled || isLoading}
-      aria-busy={isLoading}
-      aria-live={isLoading ? "polite" : undefined}
       {...props}
     >
       {isLoading ? (
         <>
-          <Loader2 className="h-4 w-4 animate-spin" data-icon="inline-start" aria-hidden="true" />
-          <span aria-live="polite">{loadingText}</span>
+          <Loader2 className="h-4 w-4" data-icon="inline-start" />
+          {loadingText}
         </>
       ) : (
         children

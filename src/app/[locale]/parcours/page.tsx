@@ -1,13 +1,9 @@
-import { getTranslations, getLocale } from 'next-intl/server';
+import { getLocale } from 'next-intl/server';
 import { EDUCATION_TIMELINE } from '@/data/portfolio-data';
 import { GraduationCap } from 'lucide-react';
 
-export const revalidate = 3600; // ISR - revalidate every hour (static data)
-
 export default async function EducationPage() {
   const locale = (await getLocale()) as 'fr' | 'en';
-  const t = await getTranslations('Education');
-  const pt = await getTranslations('Projects');
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
@@ -17,10 +13,12 @@ export default async function EducationPage() {
           UADB — Sénégal
         </div>
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          {t('academicBackground')}
+          {locale === 'fr' ? 'Parcours Académique' : 'Academic Background'}
         </h1>
         <p className="text-muted-foreground">
-          {t('description')}
+          {locale === 'fr'
+            ? 'Cursus universitaire en génie logiciel, développement d’applications et systèmes d’information.'
+            : 'University curriculum in software engineering, application development, and information systems.'}
         </p>
       </div>
 
@@ -42,8 +40,8 @@ export default async function EducationPage() {
                 }`}
               >
                 {item.status === 'in-progress'
-                  ? pt('inProgress')
-                  : pt('completed')}
+                  ? locale === 'fr' ? 'En cours' : 'In Progress'
+                  : locale === 'fr' ? 'Validée' : 'Completed'}
               </span>
             </div>
             <h2 className="text-xl font-bold text-foreground">{item[locale].degree}</h2>

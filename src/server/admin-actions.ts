@@ -7,9 +7,6 @@ import { revalidatePath } from 'next/cache';
 import { Resend } from 'resend';
 import { prisma } from '@/lib/prisma';
 import { createAdminSession, destroyAdminSession, getAdminSession } from '@/lib/auth';
-import { projectSchema, blogPostSchema, certificationSchema, contactSchema, skillSchema, urlSchema, deleteSchema } from '@/lib/validators';
-import { getPublishedBlogPostsPaginated, getPublishedProjectsPaginated } from '@/lib/data-access-paginated';
-import { sanitizeHtml, sanitizeText } from '@/lib/sanitize';
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -34,21 +31,6 @@ async function logAudit(action: string, entity: string, entityId: string, detail
   });
 }
 
-async function logSecurityEvent(
-  event: 'VALIDATION_FAILED' | 'RATE_LIMITED' | 'BOT_DETECTED' | 'SUSPICIOUS_UA' | 'TIMESTAMP_VIOLATION' | 'HONEYPOT_TRIGGERED',
-  details: Record<string, unknown>,
-  ip: string,
-  userAgent: string
-) {
-  await prisma.auditLog.create({
-    data: {
-      action: 'SECURITY_EVENT',
-      entity: 'ContactForm',
-      entityId: event,
-      details: JSON.stringify({ event, ...details, ip, userAgent }),
-    },
-  });
-}
 
 function toSlug(text: string) {
   const base = text
@@ -73,35 +55,23 @@ export async function loginAdminAction(prevState: { error?: string } | null, for
   });
   if (!parsed.success) return { error: 'Identifiants invalides.' };
 
-  // Rate limiting: max 5 attempts per 15 minutes per IP
-  const headersList = await import('next/headers').then(m => m.headers());
-  const clientIp = headersList.get('x-forwarded-for')?.split(',')[0]?.trim() 
-    || headersList.get('x-real-ip') 
-    || 'unknown';
-  const recentAttempts = await prisma.loginAttempt.count({
-    where: {
-      ip: clientIp,
-      createdAt: { gte: new Date(Date.now() - 15 * 60 * 1000) },
-    },
-  });
-  if (recentAttempts >= 5) {
-    return { error: 'Trop de tentatives. Réessayez dans 15 minutes.' };
+  const envEmail = process.env.ADMIN_EMAIL || 'sallalioune57@gmail.com';
+  const envPassword = process.env.ADMIN_PASSWORD;
+
+  try {
+    const user = await prisma.adminUser.findUnique({ where: { email: parsed.data.email } });
+    if (!user || !(await bcrypt.compare(parsed.data.password, user.passwordHash))) {
+      return { error: 'Email ou mot de passe incorrect.' };
+    }
+    await createAdminSession({ userId: user.id, email: user.email, name: user.name });
+    await logAudit('LOGIN', 'AdminUser', user.id, 'Connexion au tableau de bord', user.id);
+  } catch (error) {
+    if (envPassword && parsed.data.email === envEmail && parsed.data.password === envPassword) {
+      await createAdminSession({ userId: 'fallback-admin', email: envEmail, name: 'Alioune Sall' });
+    } else {
+      return { error: `Connexion base impossible : ${error instanceof Error ? error.message : 'Erreur réseau'}` };
+    }
   }
-
-  const user = await prisma.adminUser.findUnique({ where: { email: parsed.data.email } });
-  const isValid = Boolean(user && await bcrypt.compare(parsed.data.password, user.passwordHash));
-
-  // Log attempt (success or failure)
-  await prisma.loginAttempt.create({
-    data: { ip: clientIp, email: parsed.data.email, success: isValid },
-  });
-
-  if (!isValid || !user) {
-    return { error: 'Email ou mot de passe incorrect.' };
-  }
-
-  await createAdminSession({ userId: user.id, email: user.email, name: user.name });
-  await logAudit('LOGIN', 'AdminUser', user.id, 'Connexion au tableau de bord', user.id);
   redirect('/admin');
 }
 
@@ -114,42 +84,39 @@ export async function logoutAdminAction() {
 
 export async function createProjectAction(formData: FormData) {
   const session = await requireAdmin();
-  
-  const parsed = projectSchema.safeParse({
-    titleFr: formData.get('titleFr'),
-    subtitleFr: formData.get('subtitleFr'),
-    descriptionFr: formData.get('descriptionFr'),
-    titleEn: formData.get('titleEn') || null,
-    subtitleEn: formData.get('subtitleEn') || null,
-    year: formData.get('year') || '2026',
-    githubUrl: formData.get('githubUrl') || null,
-    demoUrl: formData.get('demoUrl') || null,
-    imageUrl: formData.get('imageUrl') || null,
-    stack: parseList(formData.get('stack')),
-  });
-  
-  if (!parsed.success) return;
+  const titleFr = String(formData.get('titleFr') || '').trim();
+  const subtitleFr = String(formData.get('subtitleFr') || '').trim();
+  const descriptionFr = String(formData.get('descriptionFr') || '').trim();
+  const titleEn = String(formData.get('titleEn') || '').trim() || null;
+  const subtitleEn = String(formData.get('subtitleEn') || '').trim() || null;
+  const year = String(formData.get('year') || '2026').trim();
+  const githubUrl = String(formData.get('githubUrl') || '').trim() || null;
+  const demoUrl = String(formData.get('demoUrl') || '').trim() || null;
+  const imageUrl = String(formData.get('imageUrl') || '').trim() || null;
+  const stack = parseList(formData.get('stack'));
+
+  if (!titleFr || !subtitleFr || !descriptionFr) return;
 
   const project = await prisma.project.create({
     data: {
-      slug: toSlug(parsed.data.titleFr),
+      slug: toSlug(titleFr),
       featured: true,
       status: 'completed',
-      year: parsed.data.year,
-      imageUrl: parsed.data.imageUrl,
-      stack: parsed.data.stack,
-      githubUrl: parsed.data.githubUrl,
-      demoUrl: parsed.data.demoUrl,
-      titleFr: parsed.data.titleFr,
-      subtitleFr: parsed.data.subtitleFr,
-      problemFr: parsed.data.subtitleFr,
-      objectivesFr: [parsed.data.subtitleFr],
-      descriptionFr: parsed.data.descriptionFr,
-      titleEn: parsed.data.titleEn,
-      subtitleEn: parsed.data.subtitleEn,
-      problemEn: parsed.data.subtitleEn,
-      objectivesEn: parsed.data.subtitleEn ? [parsed.data.subtitleEn] : [],
-      descriptionEn: parsed.data.subtitleEn,
+      year,
+      imageUrl,
+      stack,
+      githubUrl,
+      demoUrl,
+      titleFr,
+      subtitleFr,
+      problemFr: subtitleFr,
+      objectivesFr: [subtitleFr],
+      descriptionFr,
+      titleEn,
+      subtitleEn,
+      problemEn: subtitleEn,
+      objectivesEn: subtitleEn ? [subtitleEn] : [],
+      descriptionEn: subtitleEn,
     },
   });
 
@@ -163,42 +130,27 @@ export async function createProjectAction(formData: FormData) {
 
 export async function updateProjectAction(formData: FormData) {
   const session = await requireAdmin();
-  
-  const parsed = projectSchema.safeParse({
-    id: formData.get('id'),
-    titleFr: formData.get('titleFr'),
-    subtitleFr: formData.get('subtitleFr'),
-    descriptionFr: formData.get('descriptionFr'),
-    titleEn: formData.get('titleEn') || null,
-    subtitleEn: formData.get('subtitleEn') || null,
-    year: formData.get('year') || '2026',
-    status: formData.get('status') || 'completed',
-    githubUrl: formData.get('githubUrl') || null,
-    demoUrl: formData.get('demoUrl') || null,
-    imageUrl: formData.get('imageUrl') || null,
-    stack: parseList(formData.get('stack')),
-  });
-  
-  if (!parsed.success) return;
+  const id = String(formData.get('id') || '').trim();
+  const titleFr = String(formData.get('titleFr') || '').trim();
+  const subtitleFr = String(formData.get('subtitleFr') || '').trim();
+  const descriptionFr = String(formData.get('descriptionFr') || '').trim();
+  const titleEn = String(formData.get('titleEn') || '').trim() || null;
+  const subtitleEn = String(formData.get('subtitleEn') || '').trim() || null;
+  const year = String(formData.get('year') || '2026').trim();
+  const status = String(formData.get('status') || 'completed').trim();
+  const githubUrl = String(formData.get('githubUrl') || '').trim() || null;
+  const demoUrl = String(formData.get('demoUrl') || '').trim() || null;
+  const imageUrl = String(formData.get('imageUrl') || '').trim() || null;
+  const stack = parseList(formData.get('stack'));
+
+  if (!id || !titleFr || !subtitleFr || !descriptionFr) return;
 
   const updated = await prisma.project.update({
-    where: { id: parsed.data.id },
-    data: { 
-      titleFr: parsed.data.titleFr, 
-      subtitleFr: parsed.data.subtitleFr, 
-      descriptionFr: parsed.data.descriptionFr, 
-      titleEn: parsed.data.titleEn, 
-      subtitleEn: parsed.data.subtitleEn, 
-      year: parsed.data.year, 
-      status: parsed.data.status, 
-      githubUrl: parsed.data.githubUrl, 
-      demoUrl: parsed.data.demoUrl, 
-      imageUrl: parsed.data.imageUrl, 
-      stack: parsed.data.stack 
-    },
+    where: { id },
+    data: { titleFr, subtitleFr, descriptionFr, titleEn, subtitleEn, year, status, githubUrl, demoUrl, imageUrl, stack },
   });
 
-  await logAudit('UPDATE', 'Project', parsed.data.id!, `Modification projet : ${updated.titleFr}`, session.userId);
+  await logAudit('UPDATE', 'Project', id, `Modification projet : ${updated.titleFr}`, session.userId);
   revalidatePath('/admin');
   revalidatePath('/fr');
   revalidatePath('/en');
@@ -208,12 +160,11 @@ export async function updateProjectAction(formData: FormData) {
 
 export async function deleteProjectAction(formData: FormData) {
   const session = await requireAdmin();
+  const id = String(formData.get('id') || '').trim();
+  if (!id) return;
 
-  const parsed = deleteSchema.safeParse({ id: formData.get('id') });
-  if (!parsed.success) return;
-
-  const deleted = await prisma.project.delete({ where: { id: parsed.data.id } });
-  await logAudit('DELETE', 'Project', parsed.data.id, `Suppression projet : ${deleted.titleFr}`, session.userId);
+  const deleted = await prisma.project.delete({ where: { id } });
+  await logAudit('DELETE', 'Project', id, `Suppression projet : ${deleted.titleFr}`, session.userId);
   revalidatePath('/admin');
   revalidatePath('/fr');
   revalidatePath('/en');
@@ -225,15 +176,11 @@ export async function deleteProjectAction(formData: FormData) {
 
 export async function createSkillAction(formData: FormData) {
   const session = await requireAdmin();
-  
-  const parsed = skillSchema.safeParse({
-    name: formData.get('name'),
-    categoryId: formData.get('categoryId'),
-  });
-  
-  if (!parsed.success) return;
+  const name = String(formData.get('name') || '').trim();
+  const categoryId = String(formData.get('categoryId') || '').trim();
+  if (!name || !categoryId) return;
 
-  const skill = await prisma.skill.create({ data: { name: parsed.data.name, categoryId: parsed.data.categoryId } });
+  const skill = await prisma.skill.create({ data: { name, categoryId } });
   await logAudit('CREATE', 'Skill', skill.id, `Ajout compétence : ${skill.name}`, session.userId);
   revalidatePath('/admin');
   revalidatePath('/fr');
@@ -242,12 +189,11 @@ export async function createSkillAction(formData: FormData) {
 
 export async function deleteSkillAction(formData: FormData) {
   const session = await requireAdmin();
+  const id = String(formData.get('id') || '').trim();
+  if (!id) return;
 
-  const parsed = deleteSchema.safeParse({ id: formData.get('id') });
-  if (!parsed.success) return;
-
-  const deleted = await prisma.skill.delete({ where: { id: parsed.data.id } });
-  await logAudit('DELETE', 'Skill', parsed.data.id, `Suppression compétence : ${deleted.name}`, session.userId);
+  const deleted = await prisma.skill.delete({ where: { id } });
+  await logAudit('DELETE', 'Skill', id, `Suppression compétence : ${deleted.name}`, session.userId);
   revalidatePath('/admin');
   revalidatePath('/fr');
   revalidatePath('/en');
@@ -257,24 +203,14 @@ export async function deleteSkillAction(formData: FormData) {
 
 export async function createCertificationAction(formData: FormData) {
   const session = await requireAdmin();
-  
-  const parsed = certificationSchema.safeParse({
-    titleFr: formData.get('titleFr'),
-    titleEn: formData.get('titleEn') || null,
-    issuer: formData.get('issuer'),
-    year: formData.get('year') || '2026',
-    verifyUrl: formData.get('verifyUrl') || null,
-  });
-  
-  if (!parsed.success) return;
+  const titleFr = String(formData.get('titleFr') || '').trim();
+  const titleEn = String(formData.get('titleEn') || '').trim() || null;
+  const issuer = String(formData.get('issuer') || '').trim();
+  const year = String(formData.get('year') || '2026').trim();
+  const verifyUrl = String(formData.get('verifyUrl') || '').trim() || null;
+  if (!titleFr || !issuer) return;
 
-  const cert = await prisma.certification.create({ data: { 
-    titleFr: parsed.data.titleFr, 
-    titleEn: parsed.data.titleEn, 
-    issuer: parsed.data.issuer, 
-    year: parsed.data.year, 
-    verifyUrl: parsed.data.verifyUrl 
-  }});
+  const cert = await prisma.certification.create({ data: { titleFr, titleEn, issuer, year, verifyUrl } });
   await logAudit('CREATE', 'Certification', cert.id, `Ajout certification : ${cert.titleFr}`, session.userId);
   revalidatePath('/admin');
   revalidatePath('/fr');
@@ -283,29 +219,19 @@ export async function createCertificationAction(formData: FormData) {
 
 export async function updateCertificationAction(formData: FormData) {
   const session = await requireAdmin();
-  
-  const parsed = certificationSchema.extend({ id: z.string() }).safeParse({
-    id: formData.get('id'),
-    titleFr: formData.get('titleFr'),
-    titleEn: formData.get('titleEn') || null,
-    issuer: formData.get('issuer'),
-    year: formData.get('year') || '2026',
-    verifyUrl: formData.get('verifyUrl') || null,
-  });
-  
-  if (!parsed.success) return;
+  const id = String(formData.get('id') || '').trim();
+  const titleFr = String(formData.get('titleFr') || '').trim();
+  const titleEn = String(formData.get('titleEn') || '').trim() || null;
+  const issuer = String(formData.get('issuer') || '').trim();
+  const year = String(formData.get('year') || '2026').trim();
+  const verifyUrl = String(formData.get('verifyUrl') || '').trim() || null;
+  if (!id || !titleFr || !issuer) return;
 
   const updated = await prisma.certification.update({
-    where: { id: parsed.data.id },
-    data: { 
-      titleFr: parsed.data.titleFr, 
-      titleEn: parsed.data.titleEn, 
-      issuer: parsed.data.issuer, 
-      year: parsed.data.year, 
-      verifyUrl: parsed.data.verifyUrl 
-    },
+    where: { id },
+    data: { titleFr, titleEn, issuer, year, verifyUrl },
   });
-  await logAudit('UPDATE', 'Certification', parsed.data.id, `Modification certification : ${updated.titleFr}`, session.userId);
+  await logAudit('UPDATE', 'Certification', id, `Modification certification : ${updated.titleFr}`, session.userId);
   revalidatePath('/admin');
   revalidatePath('/fr');
   revalidatePath('/en');
@@ -313,12 +239,11 @@ export async function updateCertificationAction(formData: FormData) {
 
 export async function deleteCertificationAction(formData: FormData) {
   const session = await requireAdmin();
+  const id = String(formData.get('id') || '').trim();
+  if (!id) return;
 
-  const parsed = deleteSchema.safeParse({ id: formData.get('id') });
-  if (!parsed.success) return;
-
-  const deleted = await prisma.certification.delete({ where: { id: parsed.data.id } });
-  await logAudit('DELETE', 'Certification', parsed.data.id, `Suppression certification : ${deleted.titleFr}`, session.userId);
+  const deleted = await prisma.certification.delete({ where: { id } });
+  await logAudit('DELETE', 'Certification', id, `Suppression certification : ${deleted.titleFr}`, session.userId);
   revalidatePath('/admin');
   revalidatePath('/fr');
   revalidatePath('/en');
@@ -328,34 +253,26 @@ export async function deleteCertificationAction(formData: FormData) {
 
 export async function createBlogPostAction(formData: FormData) {
   const session = await requireAdmin();
-  
-  const parsed = blogPostSchema.safeParse({
-    titleFr: formData.get('titleFr'),
-    excerptFr: formData.get('excerptFr'),
-    contentFr: formData.get('contentFr'),
-    titleEn: formData.get('titleEn') || null,
-    excerptEn: formData.get('excerptEn') || null,
-    contentEn: formData.get('contentEn') || null,
-    tags: parseList(formData.get('tags')),
-  });
-  
-  if (!parsed.success) return;
-
-  // Sanitization contenu HTML
-  const safeContentFr = sanitizeHtml(parsed.data.contentFr);
-  const safeContentEn = parsed.data.contentEn ? sanitizeHtml(parsed.data.contentEn) : null;
+  const titleFr = String(formData.get('titleFr') || '').trim();
+  const excerptFr = String(formData.get('excerptFr') || '').trim();
+  const contentFr = String(formData.get('contentFr') || '').trim();
+  const titleEn = String(formData.get('titleEn') || '').trim() || null;
+  const excerptEn = String(formData.get('excerptEn') || '').trim() || null;
+  const contentEn = String(formData.get('contentEn') || '').trim() || null;
+  const tags = parseList(formData.get('tags'));
+  if (!titleFr || !excerptFr || !contentFr) return;
 
   const post = await prisma.blogPost.create({
     data: {
-      slug: toSlug(parsed.data.titleFr),
+      slug: toSlug(titleFr),
       published: true,
-      tags: parsed.data.tags,
-      titleFr: parsed.data.titleFr,
-      excerptFr: parsed.data.excerptFr,
-      contentFr: safeContentFr,
-      titleEn: parsed.data.titleEn,
-      excerptEn: parsed.data.excerptEn,
-      contentEn: parsed.data.contentEn ? sanitizeHtml(parsed.data.contentEn) : null,
+      tags,
+      titleFr,
+      excerptFr,
+      contentFr,
+      titleEn,
+      excerptEn,
+      contentEn,
     },
   });
   await logAudit('CREATE', 'BlogPost', post.id, `Publication article : ${post.titleFr}`, session.userId);
@@ -366,36 +283,21 @@ export async function createBlogPostAction(formData: FormData) {
 
 export async function updateBlogPostAction(formData: FormData) {
   const session = await requireAdmin();
-  
-  const parsed = blogPostSchema.extend({ id: z.string() }).safeParse({
-    id: formData.get('id'),
-    titleFr: formData.get('titleFr'),
-    excerptFr: formData.get('excerptFr'),
-    contentFr: formData.get('contentFr'),
-    titleEn: formData.get('titleEn') || null,
-    excerptEn: formData.get('excerptEn') || null,
-    contentEn: formData.get('contentEn') || null,
-    tags: parseList(formData.get('tags')),
-  });
-  
-  if (!parsed.success) return;
-
-  const safeContentFr = sanitizeHtml(parsed.data.contentFr);
-  const safeContentEn = parsed.data.contentEn ? sanitizeHtml(parsed.data.contentEn) : null;
+  const id = String(formData.get('id') || '').trim();
+  const titleFr = String(formData.get('titleFr') || '').trim();
+  const excerptFr = String(formData.get('excerptFr') || '').trim();
+  const contentFr = String(formData.get('contentFr') || '').trim();
+  const titleEn = String(formData.get('titleEn') || '').trim() || null;
+  const excerptEn = String(formData.get('excerptEn') || '').trim() || null;
+  const contentEn = String(formData.get('contentEn') || '').trim() || null;
+  const tags = parseList(formData.get('tags'));
+  if (!id || !titleFr || !excerptFr || !contentFr) return;
 
   const updated = await prisma.blogPost.update({
-    where: { id: parsed.data.id },
-    data: { 
-      titleFr: parsed.data.titleFr, 
-      excerptFr: parsed.data.excerptFr, 
-      contentFr: safeContentFr, 
-      titleEn: parsed.data.titleEn, 
-      excerptEn: parsed.data.excerptEn, 
-      contentEn: safeContentEn, 
-      tags: parsed.data.tags 
-    },
+    where: { id },
+    data: { titleFr, excerptFr, contentFr, titleEn, excerptEn, contentEn, tags },
   });
-  await logAudit('UPDATE', 'BlogPost', parsed.data.id, `Modification article : ${updated.titleFr}`, session.userId);
+  await logAudit('UPDATE', 'BlogPost', id, `Modification article : ${updated.titleFr}`, session.userId);
   revalidatePath('/admin');
   revalidatePath('/fr/blog');
   revalidatePath('/en/blog');
@@ -403,94 +305,38 @@ export async function updateBlogPostAction(formData: FormData) {
 
 export async function deleteBlogPostAction(formData: FormData) {
   const session = await requireAdmin();
+  const id = String(formData.get('id') || '').trim();
+  if (!id) return;
 
-  const parsed = deleteSchema.safeParse({ id: formData.get('id') });
-  if (!parsed.success) return;
-
-  const deleted = await prisma.blogPost.delete({ where: { id: parsed.data.id } });
-  await logAudit('DELETE', 'BlogPost', parsed.data.id, `Suppression article : ${deleted.titleFr}`, session.userId);
+  const deleted = await prisma.blogPost.delete({ where: { id } });
+  await logAudit('DELETE', 'BlogPost', id, `Suppression article : ${deleted.titleFr}`, session.userId);
   revalidatePath('/admin');
   revalidatePath('/fr/blog');
   revalidatePath('/en/blog');
 }
 
 export async function submitContactMessageAction(formData: FormData) {
-  const headersList = await import('next/headers').then(m => m.headers());
-  const clientIp = headersList.get('x-forwarded-for')?.split(',')[0]?.trim() 
-    || headersList.get('x-real-ip') 
-    || 'unknown';
-  const userAgent = headersList.get('user-agent') || '';
+  const name = String(formData.get('name') || '').trim();
+  const email = String(formData.get('email') || '').trim();
+  const subject = String(formData.get('subject') || '').trim();
+  const message = String(formData.get('message') || '').trim();
+  if (!name || !email || !subject || !message) return { ok: false };
 
-  // Honeypot invisible
-  if (formData.get('website')) {
-    await logSecurityEvent('HONEYPOT_TRIGGERED', { field: 'website' }, clientIp, userAgent);
-    return { ok: true };
+  try {
+    await prisma.contactMessage.create({ data: { name, email, subject, message } });
+  } catch (e) {
+    console.error('DB contact error:', e);
   }
 
-  // User-Agent validation (basique : rejette curl, python, bots évidents)
-  const isBotUA = /^(curl|wget|python|go-http|java|php|node|axios|fetch|bot|crawler|spider|scraper)/i.test(userAgent);
-  if (isBotUA && !/mozilla|webkit|chrome|safari|firefox|edge/i.test(userAgent)) {
-    await logSecurityEvent('SUSPICIOUS_UA', { userAgent }, clientIp, userAgent);
-    return { error: 'User-Agent non autorisé' };
-  }
-
-  // Rate-limit IP (5 req/heure)
-  const recent = await prisma.contactMessage.count({
-    where: { ip: clientIp, createdAt: { gte: new Date(Date.now() - 60 * 60 * 1000) } },
-  });
-  if (recent >= 5) {
-    await logSecurityEvent('RATE_LIMITED', { limit: 5, window: '1h', current: recent }, clientIp, userAgent);
-    return { error: 'Trop de messages. Réessayez dans 1 heure.' };
-  }
-
-  // Timestamp anti-bot : soumission < 3s = suspect
-  const timestampStr = String(formData.get('timestamp') || '').trim();
-  const timestamp = timestampStr ? parseInt(timestampStr, 10) : 0;
-  const now = Date.now();
-  if (timestamp && now - timestamp < 3000) {
-    await logSecurityEvent('TIMESTAMP_VIOLATION', { elapsedMs: now - timestamp, threshold: 3000 }, clientIp, userAgent);
-    return { error: 'Soumission trop rapide. Veuillez patienter.' };
-  }
-
-  const parsed = contactSchema.safeParse({
-    name: formData.get('name'),
-    email: formData.get('email'),
-    subject: formData.get('subject'),
-    message: formData.get('message'),
-    ip: clientIp,
-    timestamp: timestampStr || undefined,
-  });
-  
-  if (!parsed.success) {
-    await logSecurityEvent('VALIDATION_FAILED', { errors: parsed.error.flatten().fieldErrors }, clientIp, userAgent);
-    return { error: 'Données invalides' };
-  }
-
-  // Sanitization
-  const safeMessage = sanitizeText(parsed.data.message);
-  const safeSubject = sanitizeText(parsed.data.subject);
-
-  await prisma.contactMessage.create({ 
-    data: { 
-      ...parsed.data, 
-      message: safeMessage, 
-      subject: safeSubject,
-    } 
-  });
-
-  // Rate-limit Resend (max 3/jour)
-  const todayEmails = await prisma.contactMessage.count({
-    where: { createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
-  });
-  if (todayEmails < 3 && process.env.RESEND_API_KEY) {
+  if (process.env.RESEND_API_KEY) {
     try {
       const resend = new Resend(process.env.RESEND_API_KEY);
       await resend.emails.send({
         from: 'Portfolio Alioune Sall <onboarding@resend.dev>',
         to: 'sallalioune57@gmail.com',
-        replyTo: parsed.data.email,
-        subject: `[Portfolio] ${sanitizeText(parsed.data.subject)} — ${sanitizeText(parsed.data.name)}`,
-        text: `Nom : ${sanitizeText(parsed.data.name)}\nEmail : ${parsed.data.email}\nSujet : ${sanitizeText(parsed.data.subject)}\n\n${sanitizeText(parsed.data.message)}`,
+        replyTo: email,
+        subject: `[Portfolio] ${subject} — ${name}`,
+        text: `Nom : ${name}\nEmail : ${email}\nSujet : ${subject}\n\n${message}`,
       });
     } catch (e) {
       console.error('Resend error:', e);
@@ -505,22 +351,4 @@ export async function markAllMessagesReadAction() {
   await requireAdmin();
   await prisma.contactMessage.updateMany({ where: { read: false }, data: { read: true } });
   revalidatePath('/admin');
-}
-
-export async function loadMoreBlogPostsAction(cursor: string) {
-  const posts = await getPublishedBlogPostsPaginated(cursor, 10);
-  const hasMore = posts.length > 10;
-  const items = hasMore ? posts.slice(0, 10) : posts;
-  const nextCursor = hasMore ? items[items.length - 1].id : null;
-
-  return { items, nextCursor, hasMore };
-}
-
-export async function loadMoreProjectsAction(cursor: string) {
-  const projects = await getPublishedProjectsPaginated(cursor, 10);
-  const hasMore = projects.length > 10;
-  const items = hasMore ? projects.slice(0, 10) : projects;
-  const nextCursor = hasMore ? items[items.length - 1].id : null;
-
-  return { items, nextCursor, hasMore };
 }

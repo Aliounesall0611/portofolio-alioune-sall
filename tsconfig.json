@@ -19,8 +19,7 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"],
-      "dompurify": ["./node_modules/.pnpm/dompurify@3.5.2/node_modules/dompurify/dist/purify.cjs.d.ts"]
+      "@/*": ["./src/*"]
     }
   },
   "include": [
@@ -31,5 +30,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules", "tests"]
+  "exclude": ["node_modules"]
 }

@@ -1,14 +1,10 @@
-import { getTranslations, getLocale } from 'next-intl/server';
+import { getLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import Image from 'next/image';
 import { User, MapPin, GraduationCap, Code2, FileText, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-export const revalidate = 3600; // ISR - revalidate every hour (static content)
-
 export default async function AboutPage() {
   const locale = (await getLocale()) as 'fr' | 'en';
-  const t = await getTranslations('About');
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
@@ -16,10 +12,10 @@ export default async function AboutPage() {
       <div className="mb-12 space-y-3">
         <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-mono text-primary">
           <User className="h-3.5 w-3.5" />
-          {t('profileVision')}
+          {locale === 'fr' ? 'Profil & Vision' : 'Profile & Vision'}
         </div>
         <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
-          {t('aboutMe')}
+          {locale === 'fr' ? 'À propos de moi' : 'About Me'}
         </h1>
       </div>
 
@@ -31,13 +27,10 @@ export default async function AboutPage() {
             {/* Halo décoratif */}
             <div className="absolute -inset-1 rounded-2xl bg-gradient-to-tr from-primary/60 via-emerald-400/20 to-primary/40 blur-sm" />
             <div className="relative h-56 w-56 overflow-hidden rounded-2xl border-2 border-primary/40 bg-zinc-900">
-              <Image
+              <img
                 src="/profil.jpg"
                 alt="Alioune Sall"
-                fill
-                priority
-                className="object-cover object-top"
-                sizes="224px"
+                className="h-full w-full object-cover object-top"
               />
             </div>
           </div>
@@ -83,15 +76,21 @@ export default async function AboutPage() {
         {/* COLONNE BIOGRAPHIE & APPROCHE (8 colonnes) */}
         <div className="lg:col-span-8 space-y-6 rounded-2xl border border-border bg-card/70 p-6 sm:p-8 backdrop-blur-md">
           <h3 className="text-xl font-bold text-foreground">
-            {t('designingReliableSystems')}
+            {locale === 'fr'
+              ? 'Concevoir des systèmes logiciels fiables et évolutifs'
+              : 'Designing reliable and scalable software systems'}
           </h3>
 
           <div className="space-y-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
             <p>
-              {t('bio1')}
+              {locale === 'fr'
+                ? 'Titulaire d’une Licence en Développement et Administration d’Applications et actuellement étudiant en Master 1 Systèmes d’Information à l’Université Alioune Diop de Bambey (UADB), je me spécialise dans la conception d’architectures logicielles modernes et la gouvernance des données.'
+                : 'Holding a Bachelor’s degree in Application Development and Administration and currently pursuing a Master 1 in Information Systems at Université Alioune Diop de Bambey (UADB), I specialize in modern software architecture and data governance.'}
             </p>
             <p>
-              {t('bio2')}
+              {locale === 'fr'
+                ? 'Mon approche couvre l’ensemble du cycle de vie d’un système : de la modélisation conceptuelle (Merise, UML) et l’optimisation des bases de données relationnelles (PostgreSQL, MySQL, Oracle) jusqu’au développement d’interfaces réactives (Next.js, React, TypeScript) et au déploiement sous environnement Linux.'
+                : 'My approach covers the full system lifecycle: from conceptual modeling (Merise, UML) and relational database optimization (PostgreSQL, MySQL, Oracle) to reactive interfaces (Next.js, React, TypeScript) and Linux deployment.'}
             </p>
           </div>
 
@@ -99,20 +98,24 @@ export default async function AboutPage() {
             <div className="rounded-xl border border-border bg-background/60 p-4">
               <p className="font-mono text-xs text-primary">01 // Ingénierie Logicielle</p>
               <p className="mt-1 text-sm font-semibold text-foreground">
-                {t('cleanArchitecture')}
+                {locale === 'fr' ? 'Architecture propre & maintenable' : 'Clean & maintainable architecture'}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                {t('cleanArchitectureDesc')}
+                {locale === 'fr'
+                  ? 'Typage strict, séparation des responsabilités, API sécurisées et tests continus.'
+                  : 'Strict typing, separation of concerns, secure APIs, and continuous testing.'}
               </p>
             </div>
 
             <div className="rounded-xl border border-border bg-background/60 p-4">
               <p className="font-mono text-xs text-primary">02 // Systèmes d’Information</p>
               <p className="mt-1 text-sm font-semibold text-foreground">
-                {t('modelingDecisionSupport')}
+                {locale === 'fr' ? 'Modélisation & Aide à la décision' : 'Modeling & Decision Support'}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                {t('modelingDecisionSupportDesc')}
+                {locale === 'fr'
+                  ? 'Structuration des flux métiers, intégrité référentielle et valorisation des données.'
+                  : 'Business workflow structuring, referential integrity, and data valorization.'}
               </p>
             </div>
           </div>

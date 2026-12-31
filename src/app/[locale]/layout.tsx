@@ -4,16 +4,14 @@ import { getMessages } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { ThemeProvider } from '@/components/providers/theme-provider';
-import { StickyHeader } from '@/components/layout/sticky-header';
+import { Navbar } from '@/components/layout/navbar';
 import { Footer } from '@/components/layout/footer';
 import { Providers } from '@/app/providers';
-import { geistSans, geistMono } from '@/lib/fonts';
-import { SceneWrapper } from '@/components/3d/scene-wrapper';
 import '../globals.css';
 
 export const metadata: Metadata = {
-  title: 'Alioune Sall | Ingénierie Logicielle & Systèmes d&apos;Information',
-  description: 'Portfolio professionnel et académique — Master 1 Systèmes d&apos;Information (UADB)',
+  title: 'Alioune Sall | Ingénierie Logicielle & Systèmes d’Information',
+  description: 'Portfolio professionnel et académique — Master 1 Systèmes d’Information (UADB)',
 };
 
 export default async function LocaleLayout({
@@ -32,7 +30,7 @@ export default async function LocaleLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale} suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang={locale} suppressHydrationWarning>
       <body className="font-sans antialiased bg-background text-foreground">
         <Providers>
           <ThemeProvider
@@ -43,14 +41,9 @@ export default async function LocaleLayout({
           >
             <NextIntlClientProvider messages={messages}>
               <div className="relative flex min-h-screen flex-col">
-                <StickyHeader locale={locale as 'fr' | 'en'} />
+                <Navbar />
                 <main className="flex-1">{children}</main>
                 <Footer />
-                
-                {/* 3D Background - Fixed height wrapper prevents CLS */}
-                <div className="pointer-events-none fixed inset-0 z-0 h-screen w-screen" aria-hidden="true">
-                  <SceneWrapper />
-                </div>
               </div>
             </NextIntlClientProvider>
           </ThemeProvider>

@@ -1,4 +1,4 @@
-import { getTranslations, getLocale } from 'next-intl/server';
+import { getLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Link } from '@/i18n/navigation';
 import { prisma } from '@/lib/prisma';
@@ -14,7 +14,6 @@ export default async function BlogArticlePage({
 }) {
   const { slug } = await params;
   const locale = (await getLocale()) as 'fr' | 'en';
-  const t = await getTranslations('Blog');
   const post = await prisma.blogPost.findUnique({ where: { slug } });
 
   if (!post) notFound();
@@ -32,7 +31,7 @@ export default async function BlogArticlePage({
       >
         <Link href="/blog">
           <ArrowLeft className="h-4 w-4" />
-          {t('backToBlog')}
+          {locale === 'fr' ? 'Retour au blog' : 'Back to blog'}
         </Link>
       </Button>
 

@@ -1,25 +1,24 @@
-import { getTranslations, getLocale } from 'next-intl/server';
+import { getLocale } from 'next-intl/server';
 import { SKILL_CATEGORIES } from '@/data/portfolio-data';
 import { Layers } from 'lucide-react';
 
-export const revalidate = 3600; // ISR - revalidate every hour (static data)
-
 export default async function SkillsPage() {
   const locale = (await getLocale()) as 'fr' | 'en';
-  const t = await getTranslations('Skills');
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
       <div className="mb-12 max-w-2xl space-y-3">
         <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-mono text-primary">
           <Layers className="h-3.5 w-3.5" />
-          {t('technicalStackEngineering')}
+          {locale === 'fr' ? 'Stack Technique & Ingénierie' : 'Technical Stack & Engineering'}
         </div>
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          {t('technicalSkills')}
+          {locale === 'fr' ? 'Compétences Techniques' : 'Technical Skills'}
         </h1>
         <p className="text-muted-foreground">
-          {t('description')}
+          {locale === 'fr'
+            ? 'Technologies, langages et environnements maîtrisés à travers mes projets académiques et professionnels.'
+            : 'Technologies, languages, and environments mastered across my academic and professional projects.'}
         </p>
       </div>
 
