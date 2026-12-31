@@ -12,6 +12,13 @@ export function Navbar() {
   const t = useTranslations('Navigation');
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+  const [scrolled, setScrolled] = React.useState(false);
+
+  React.useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    window.addEventListener('scroll', onScroll);
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const navItems = [
     { href: '/a-propos', label: t('about') },
@@ -23,7 +30,9 @@ export function Navbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-background/80 backdrop-blur-md">
+    <header className={`sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md transition-shadow duration-200 ${
+      scrolled ? 'shadow-md border-border/50' : 'border-border/80'
+    }`}>
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Identité / Logo */}
                 <Link
