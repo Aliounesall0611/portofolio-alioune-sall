@@ -14,9 +14,25 @@ const loginSchema = z.object({
   password: z.string().min(6),
 });
 
+import { headers } from 'next/headers';
+
+async function getLocaleFromHeaders(): Promise<string> {
+  const headersList = await headers();
+  const cookieHeader = headersList.get('cookie') || '';
+  const localeCookie = cookieHeader
+    .split(';')
+    .map((c: string) => c.trim())
+    .find((c: string) => c.startsWith('NEXT_LOCALE='))
+    ?.split('=')[1];
+  return localeCookie || 'fr';
+}
+
 async function requireAdmin() {
   const session = await getAdminSession();
-  if (!session) redirect('/admin/login');
+  if (!session) {
+    const locale = await getLocaleFromHeaders();
+    redirect(`/${locale}/admin/login`);
+  }
   return session;
 }
 
@@ -56,6 +72,7 @@ export async function loginAdminAction(prevState: { error?: string } | null, for
   });
   if (!parsed.success) return { error: 'Identifiants invalides.' };
 
+  const locale = (formData.get('locale') as string) || 'fr';
   const envEmail = process.env.ADMIN_EMAIL || 'sallalioune57@gmail.com';
   const envPassword = process.env.ADMIN_PASSWORD;
 
@@ -73,12 +90,13 @@ export async function loginAdminAction(prevState: { error?: string } | null, for
       return { error: `Connexion base impossible : ${error instanceof Error ? error.message : 'Erreur réseau'}` };
     }
   }
-  redirect('/admin');
+  redirect(`/${locale}/admin`);
 }
 
 export async function logoutAdminAction() {
   await destroyAdminSession();
-  redirect('/admin/login');
+  const locale = await getLocaleFromHeaders();
+  redirect(`/${locale}/admin/login`);
 }
 
 /* ==================== PROJETS ==================== */

@@ -5,22 +5,25 @@ import { Lock, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { loginAdminAction } from '@/server/admin-actions';
 import { useAction } from '@/hooks/use-action';
+import { useLocale } from 'next-intl';
 
 const loginActionWrapper = async (formData: FormData) => {
   return loginAdminAction(null, formData);
 };
 
 export default function AdminLoginPage() {
+  const locale = useLocale();
   const { execute, isPending, error } = useAction({
     action: loginActionWrapper,
     mode: 'toast',
     loadingMessage: 'Connexion en cours…',
-    redirectTo: '/admin',
+    redirectTo: `/${locale}/admin`,
   });
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
+    formData.append('locale', locale);
     await execute(formData);
   };
 
