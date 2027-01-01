@@ -26,15 +26,12 @@ export function SceneWrapper() {
   }, []);
 
   return (
-    <div className="relative h-[calc(100vh-4rem)] w-full pointer-events-none" aria-hidden="true">
+    <>
       <div
-        className="absolute inset-0 z-0 bg-[linear-gradient(to_right,#27272a26_1px,transparent_1px),linear-gradient(to_bottom,#27272a26_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_40%,#000_70%,transparent_100%)]"
+        className="pointer-events-none fixed inset-0 z-0 bg-[linear-gradient(to_right,#27272a26_1px,transparent_1px),linear-gradient(to_bottom,#27272a26_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_40%,#000_70%,transparent_100%)]"
+        aria-hidden="true"
       />
-      {canRender3D && (
-        <div className="absolute inset-0 z-0">
-          <NocturneScene />
-        </div>
-      )}
-    </div>
+      {canRender3D && <NocturneScene />}
+    </>
   );
 }

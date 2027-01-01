@@ -364,33 +364,34 @@ export default function NocturneScene() {
   const bgColor = isDark ? '#09090B' : '#F8FAFC';
 
   return (
-    <Canvas
-      dpr={[1, 1.5]}
-      camera={{ position: new Array(0, 0, 6.2) as [number, number, number], fov: 45 }}
-      gl={{ antialias: true, powerPreference: 'high-performance' }}
-      style={{ width: '100%', height: '100%' }}
-    >
-      <color attach="background" args={[bgColor]} />
-      <fog attach="fog" args={[bgColor, 4, 15]} />
-      <ambientLight intensity={isDark ? 0.6 : 1.0} />
-      <pointLight position={[2.4, 0.5, 2]} intensity={2.2} color="#EF4444" />
-      <pointLight position={[2.0, 0, -6]} intensity={1.8} color="#EF4444" />
+    <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
+      <Canvas
+        dpr={[1, 1.5]}
+        camera={{ position: new Array(0, 0, 6.2) as [number, number, number], fov: 45 }}
+        gl={{ antialias: true, powerPreference: 'high-performance' }}
+      >
+        <color attach="background" args={[bgColor]} />
+        <fog attach="fog" args={[bgColor, 4, 15]} />
+        <ambientLight intensity={isDark ? 0.6 : 1.0} />
+        <pointLight position={[2.4, 0.5, 2]} intensity={2.2} color="#EF4444" />
+        <pointLight position={[2.0, 0, -6]} intensity={1.8} color="#EF4444" />
 
-      <CameraRig />
-      <AkatsukiClouds isDark={isDark} />
-      <ItachiMangekyo isDark={isDark} />
-      <ThreeTomoeSharingan isDark={isDark} />
-      <SasukeMangekyo isDark={isDark} />
+        <CameraRig />
+        <AkatsukiClouds isDark={isDark} />
+        <ItachiMangekyo isDark={isDark} />
+        <ThreeTomoeSharingan isDark={isDark} />
+        <SasukeMangekyo isDark={isDark} />
 
-      <Sparkles
-        count={85}
-        scale={[10, 10, 22]}
-        size={1.8}
-        speed={0.35}
-        opacity={isDark ? 0.7 : 0.45}
-        color="#EF4444"
-      />
-    </Canvas>
+        <Sparkles
+          count={85}
+          scale={[10, 10, 22]}
+          size={1.8}
+          speed={0.35}
+          opacity={isDark ? 0.7 : 0.45}
+          color="#EF4444"
+        />
+      </Canvas>
+    </div>
   );
 }
 
