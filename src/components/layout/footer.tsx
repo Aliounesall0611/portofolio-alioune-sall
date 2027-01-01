@@ -43,7 +43,7 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-border bg-card/40">
+    <footer className="border-t border-border bg-background/95 backdrop-blur-sm relative z-50">
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 py-8 sm:flex-row sm:px-6 lg:px-8">
         <div className="flex flex-col items-center gap-2 text-center sm:items-start sm:text-left">
           <p className="text-sm font-medium text-foreground">
