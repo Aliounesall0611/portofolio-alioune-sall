@@ -77,15 +77,17 @@ export function ProjectsCarousel({
       {/* CARTE UNIQUE PLEINE SCÈNE */}
       <article
         onClick={() => setIsExpandedMobile((prev) => !prev)}
-        className="group relative h-[380px] w-full cursor-pointer overflow-hidden rounded-2xl border border-border bg-card/85 shadow-xl backdrop-blur-md transition-all duration-500 hover:border-primary/60 hover:shadow-2xl hover:shadow-primary/15 sm:h-[460px]"
+        className="group relative w-full cursor-pointer overflow-hidden rounded-2xl border border-border bg-card/85 shadow-xl backdrop-blur-md transition-all duration-500 hover:border-primary/60 hover:shadow-2xl hover:shadow-primary/15 aspect-video sm:h-[460px]"
       >
         {/* Visuel d'arrière-plan */}
         {project.imageUrl ? (
-          <img
-            src={project.imageUrl}
-            alt={title}
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-          />
+          <div className="relative h-full w-full bg-zinc-950">
+            <img
+              src={project.imageUrl}
+              alt={title}
+              className="h-full w-full object-contain sm:object-cover sm:object-top transition-transform duration-700 ease-out group-hover:scale-105"
+            />
+          </div>
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-primary/20 via-zinc-900 to-background p-6 text-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/30 bg-primary/10 text-primary transition-transform duration-500 group-hover:scale-110">
